@@ -242,7 +242,7 @@ namespace gaseous_server.Controllers
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "PlatformsController", $"An error occurred while trying to determine the image format for platform logo: {ex.Message}", null, null, ex);
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.PlatformsController_image_format_detection_failed, new[] { ex.Message }, ex);
                         // assume the file is bad and delete it
                         System.IO.File.Delete(imagePath);
                         // return the dummy image
@@ -272,7 +272,7 @@ namespace gaseous_server.Controllers
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Critical, "PlatformsController", $"An error occurred while trying to get the platform logo for platform ID {PlatformId}: {ex.Message}", null, null, ex);
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.PlatformsController_platform_logo_retrieval_failed, new[] { PlatformId.ToString(), ex.Message }, ex);
                 return NotFound();
             }
         }

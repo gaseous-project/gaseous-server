@@ -57,6 +57,11 @@ namespace gaseous_server.Classes
             string resolvedProcess = processSeparator < 0 ? localizationKey : localizationKey[..processSeparator];
             string resolvedMessage = SafeTranslate(localizationKey, messageArgs);
 
+            QueueLog(eventType, resolvedProcess, resolvedMessage, exceptionValue, logToDiskOnly, additionalData);
+        }
+
+        private static void QueueLog(LogType eventType, string resolvedProcess, string resolvedMessage, Exception? exceptionValue, bool logToDiskOnly, Dictionary<string, object>? additionalData)
+        {
             LogItem logItem = new LogItem
             {
                 EventTime = DateTime.UtcNow,

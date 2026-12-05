@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using gaseous_signature_parser.models.RomSignatureObject;
 using static gaseous_server.Classes.RomMediaGroup;
@@ -228,7 +228,7 @@ namespace gaseous_server.Classes
 				}
 				catch (Exception ex)
 				{
-					Logging.LogKey(Logging.LogType.Warning, "process.rom_group", "roms.error_parsing_rom_attributes", null, new string[] { ex.Message });
+					Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.roms_error_parsing_rom_attributes, new string[] { ex.Message });
 				}
 			}
 

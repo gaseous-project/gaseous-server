@@ -60,11 +60,11 @@ namespace gaseous_server.Controllers.v1_1
 
             if (IsMediaGroup == false)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.save_state", "savestate.saved_state_for_rom", null, new string[] { RomId.ToString(), uploadState.StateByteArrayBase64.Length.ToString(), CompressedState.Length.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.savestate_saved_state_for_rom, new string[] { RomId.ToString(), uploadState.StateByteArrayBase64.Length.ToString(), CompressedState.Length.ToString() });
             }
             else
             {
-                Logging.LogKey(Logging.LogType.Information, "process.save_state", "savestate.saved_state_for_media_group", null, new string[] { RomId.ToString(), uploadState.StateByteArrayBase64.Length.ToString(), CompressedState.Length.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.savestate_saved_state_for_media_group, new string[] { RomId.ToString(), uploadState.StateByteArrayBase64.Length.ToString(), CompressedState.Length.ToString() });
             }
 
             return Ok(await GetStateAsync(RomId, (long)(ulong)data.Rows[0][0], IsMediaGroup));

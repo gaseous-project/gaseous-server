@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Threading.Tasks;
 using gaseous_server.Classes.Metadata;
@@ -654,7 +654,7 @@ namespace gaseous_server.Classes
 
 				try
 				{
-					Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.refreshing_metadata_for_platform", null, new string[] { StatusCounter.ToString(), dt.Rows.Count.ToString(), dr["name"].ToString(), dr["id"].ToString() });
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_refreshing_metadata_for_platform, new string[] { StatusCounter.ToString(), dt.Rows.Count.ToString(), dr["name"].ToString(), dr["id"].ToString() });
 
 					// fetch the platform metadata
 					Platform? platform = await Metadata.Platforms.GetPlatform((long)dr["id"], metadataSource, forceRefresh);
@@ -697,7 +697,7 @@ namespace gaseous_server.Classes
 				}
 				catch (Exception ex)
 				{
-					Logging.LogKey(Logging.LogType.Critical, "process.metadata_refresh", "metadatarefresh.error_refreshing_metadata_for_platform", null, new string[] { dr["name"].ToString() }, ex);
+					Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.metadatarefresh_error_refreshing_metadata_for_platform, new string[] { dr["name"].ToString() }, ex);
 				}
 
 				StatusCounter += 1;
@@ -735,7 +735,7 @@ namespace gaseous_server.Classes
 							}
 							catch (Exception ex)
 							{
-								Logging.LogKey(Logging.LogType.Warning, "process.metadata_refresh", "metadatarefresh.failed_to_delete_file_from_hasheous_cache_directory", null, new string[] { file }, ex);
+								Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.metadatarefresh_failed_to_delete_file_from_hasheous_cache_directory, new string[] { file }, ex);
 							}
 						}
 					}
@@ -778,7 +778,7 @@ namespace gaseous_server.Classes
 
 			try
 			{
-				Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.refreshing_signature_for_rom", null, new string[] { StatusCounter.ToString(), dt.Rows.Count.ToString(), dr["Name"].ToString(), dr["Id"].ToString() });
+				Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_refreshing_signature_for_rom, new string[] { StatusCounter.ToString(), dt.Rows.Count.ToString(), dr["Name"].ToString(), dr["Id"].ToString() });
 
 				FileSignature fileSignature = new FileSignature();
 				GameLibrary.LibraryItem library = await GameLibrary.GetLibrary((int)dr["LibraryId"]);
@@ -787,7 +787,7 @@ namespace gaseous_server.Classes
 				if (dr["DateHashed"] == DBNull.Value)
 				{
 					forceRefresh = true;
-					Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.date_hashed_is_null_for_rom_forcing_hash_refresh", null, new string[] { dr["Name"].ToString() });
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_date_hashed_is_null_for_rom_forcing_hash_refresh, new string[] { dr["Name"].ToString() });
 				}
 				else
 				{
@@ -796,7 +796,7 @@ namespace gaseous_server.Classes
 					if (dateHashed < DateTime.UtcNow.AddDays(-90))
 					{
 						forceRefresh = true;
-						Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.date_hashed_is_older_than_90_days_for_rom_forcing_hash_refresh", null, new string[] { dr["Name"].ToString() });
+						Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_date_hashed_is_older_than_90_days_for_rom_forcing_hash_refresh, new string[] { dr["Name"].ToString() });
 					}
 				}
 
@@ -822,7 +822,7 @@ namespace gaseous_server.Classes
 					}
 					else
 					{
-						Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.missing_one_or_more_hashes_recalculating_hashes", null, new string[] { dr["Name"].ToString() });
+						Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_missing_one_or_more_hashes_recalculating_hashes, new string[] { dr["Name"].ToString() });
 						hash = new HashObject(dr["Path"].ToString());
 					}
 
@@ -850,7 +850,7 @@ namespace gaseous_server.Classes
 				else
 				{
 					// if forceRefresh is true, recalculate the hash of the ROM and ignore the hash values in the datarow
-					Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.force_refresh_recalculated_hashes_for_rom", null, new string[] { dr["Name"].ToString() });
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_force_refresh_recalculated_hashes_for_rom, new string[] { dr["Name"].ToString() });
 					fileHash = await FileSignature.GetFileHashesAsync(library, dr["Path"].ToString());
 
 					// update the DateHashed column in the database for this ROM
@@ -868,7 +868,7 @@ namespace gaseous_server.Classes
 				// validation rules: 1) signature must not be null, 2) signature must have a platform ID
 				if (signature == null || signature.Flags.PlatformId == null)
 				{
-					Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.signature_invalid_skipping_metadata_refresh", null, new string[] { dr["Name"].ToString() });
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_signature_invalid_skipping_metadata_refresh, new string[] { dr["Name"].ToString() });
 					StatusCounter += 1;
 					return;
 				}
@@ -911,7 +911,7 @@ namespace gaseous_server.Classes
 			}
 			catch (Exception ex)
 			{
-				Logging.LogKey(Logging.LogType.Critical, "process.metadata_refresh", "metadatarefresh.error_refreshing_metadata_for_rom", null, new string[] { dr["Name"].ToString() }, ex);
+				Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.metadatarefresh_error_refreshing_metadata_for_rom, new string[] { dr["Name"].ToString() }, ex);
 			}
 		}
 
@@ -962,7 +962,7 @@ namespace gaseous_server.Classes
 				// check if the game is already in progress
 				if (inProgressRefreshes.Any(x => x["Id"].ToString() == dr["Id"].ToString()))
 				{
-					Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.skipping_metadata_refresh_for_game_already_in_progress", null, new string[] { dr["Name"].ToString(), dr["Id"].ToString() });
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_skipping_metadata_refresh_for_game_already_in_progress, new string[] { dr["Name"].ToString(), dr["Id"].ToString() });
 					continue;
 				}
 
@@ -989,13 +989,13 @@ namespace gaseous_server.Classes
 		{
 			if (metadataItem == null)
 			{
-				Logging.LogKey(Logging.LogType.Warning, "process.metadata_refresh", "metadatarefresh.metadata_item_null_skipping_refresh");
+				Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.metadatarefresh_metadata_item_null_skipping_refresh);
 				return;
 			}
 
 			if (metadataItem.MetadataMapItems == null || metadataItem.MetadataMapItems.Count == 0)
 			{
-				Logging.LogKey(Logging.LogType.Warning, "process.metadata_refresh", "metadatarefresh.metadata_item_has_no_metadata_map_items_skipping_refresh");
+				Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.metadatarefresh_metadata_item_has_no_metadata_map_items_skipping_refresh);
 				return;
 			}
 
@@ -1028,7 +1028,7 @@ namespace gaseous_server.Classes
 
 				await EnsureBundleForMetadataRefresh(item, forceRefresh);
 
-				Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.refreshing_metadata_for_game_using_source_with_source_id", null, new string[] { metadataItem.SignatureGameName, metadataItem.Id.ToString(), item.SourceType.ToString(), item.SourceId.ToString() });
+				Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_refreshing_metadata_for_game_using_source_with_source_id, new string[] { metadataItem.SignatureGameName, metadataItem.Id.ToString(), item.SourceType.ToString(), item.SourceId.ToString() });
 				Game? game = await Metadata.Games.GetGame(item.SourceType, item.SourceId, true, forceRefresh);
 
 				// get supporting metadata

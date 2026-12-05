@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
@@ -80,7 +80,7 @@ namespace gaseous_server.Classes.Metadata
             // get cover art from parent if this has no cover
             if (result.Cover == null)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.game_metadata", "gamemetadata.cover_art_missing_fetching_from_parent");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.gamemetadata_cover_art_missing_fetching_from_parent);
                 result.Cover = parentGame.Cover;
             }
 
@@ -91,7 +91,7 @@ namespace gaseous_server.Classes.Metadata
                 {
                     if (result.ParentGame != null)
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.game_metadata", "gamemetadata.summary_missing_fetching_from_parent");
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.gamemetadata_summary_missing_fetching_from_parent);
                         result.Summary = parentGame.Summary;
                     }
                 }
@@ -170,7 +170,7 @@ namespace gaseous_server.Classes.Metadata
         {
             // search local first
             Game[] games = [];
-            Logging.LogKey(Logging.LogType.Information, "process.game_search", "gamesearch.attempting_local_search_for", null, new string[] { searchType.ToString(), String.Join(", ", SearchCandidates) });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.gamesearch_attempting_local_search_for, new string[] { searchType.ToString(), String.Join(", ", SearchCandidates) });
             foreach (string SearchString in SearchCandidates)
             {
                 games = await _SearchForGameDatabase(SearchString, PlatformId, searchType);
@@ -179,7 +179,7 @@ namespace gaseous_server.Classes.Metadata
             if (games.Length == 0)
             {
                 // fall back to online search
-                Logging.LogKey(Logging.LogType.Information, "process.game_search", "gamesearch.falling_back_to_remote_search_for", null, new string[] { searchType.ToString(), String.Join(", ", SearchCandidates) });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.gamesearch_falling_back_to_remote_search_for, new string[] { searchType.ToString(), String.Join(", ", SearchCandidates) });
                 games = await Metadata.SearchGamesAsync(searchType, PlatformId, SearchCandidates);
             }
             return games;

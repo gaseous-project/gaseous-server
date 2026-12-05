@@ -521,8 +521,8 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                     }
                                     catch (Exception ex)
                                     {
-                                        Logging.LogKey(Logging.LogType.Warning, "BundleDeserialization", $"Failed to deserialize list property {jsonPropName} for Game bundle ID {id}: {ex.Message}");
-                                        Logging.LogKey(Logging.LogType.Warning, "BundleDeserialization", $"Serialized value: {serializedValue}");
+                                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.BundleDeserialization_list_property_failed, new[] { jsonPropName, id.ToString(), ex.Message }, ex);
+                                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.BundleDeserialization_serialized_value, new[] { serializedValue?.ToString() ?? "" });
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(long) && value is Newtonsoft.Json.Linq.JObject jObject && jObject["id"] != null)
@@ -759,7 +759,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                         }
                         catch (Exception ex)
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "HasheousIGDBProxyProvider", $"Failed to pre-generate image cache variant for '{sourceImagePath}' at size '{size}': {ex.Message}");
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.HasheousIGDBProxyProvider_image_cache_variant_failed, new[] { sourceImagePath, size.ToString(), ex.Message }, ex);
                         }
                     }
                 }

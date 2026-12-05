@@ -75,7 +75,7 @@ namespace gaseous_server.Classes
                         INDEX `idx_journal_version_step` (`SchemaVersion`, `StepType`)
                     )";
                 db.ExecuteNonQuery(createSql);
-                Logging.LogKey(Logging.LogType.Information, "process.database", "database.migration_journal_table_created");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_migration_journal_table_created);
             }
         }
 

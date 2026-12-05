@@ -19,7 +19,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_media_group_compiler");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_media_group_compiler);
             if (ParentQueueItem.Options != null)
             {
                 await Classes.RomMediaGroup.CompileMediaGroup((long)ParentQueueItem.Options);

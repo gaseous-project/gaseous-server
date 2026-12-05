@@ -47,7 +47,7 @@ namespace gaseous_server.Controllers
             // Disable local password login when turned off
             if (!Config.SocialAuthConfiguration.PasswordLoginEnabled)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.login", "login.password_attempt_blocked", null, new[] { model?.Email ?? "unknown", HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_password_attempt_blocked, new[] { model?.Email ?? "unknown", HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                 return NotFound(); // or: return Forbid();
             }
 
@@ -57,7 +57,7 @@ namespace gaseous_server.Controllers
                 var input = model.Email?.Trim();
                 if (string.IsNullOrWhiteSpace(input))
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.login", "login.empty_username_or_email", null, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_empty_username_or_email, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Unauthorized();
                 }
 
@@ -74,7 +74,7 @@ namespace gaseous_server.Controllers
 
                 if (user == null)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.login", "login.failed_unknown_user", null, new[] { input ?? "unknown", HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_failed_unknown_user, new[] { input ?? "unknown", HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Unauthorized();
                 }
 
@@ -83,29 +83,29 @@ namespace gaseous_server.Controllers
                 var result = await _signInManager.PasswordSignInAsync(user.UserName, model.Password, model.RememberMe, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_logged_in", null, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_logged_in, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Ok(new { success = true });
                 }
                 if (result.RequiresTwoFactor)
                 {
                     // Return a hint to the client to prompt for 2FA code
-                    Logging.LogKey(Logging.LogType.Information, "process.login", "login.requires_two_factor", null, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_requires_two_factor, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Ok(new { requiresTwoFactor = true, rememberMe = model.RememberMe });
                 }
                 if (result.IsLockedOut)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.login", "login.locked_out", null, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_locked_out, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Unauthorized();
                 }
                 else
                 {
-                    Logging.LogKey(Logging.LogType.Critical, "process.login", "login.unknown_error_user", null, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.login_unknown_error_user, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Unauthorized();
                 }
             }
 
             // If we got this far, something failed, redisplay form
-            Logging.LogKey(Logging.LogType.Critical, "process.login", "login.unknown_error", null, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+            Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.login_unknown_error, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
             return Unauthorized();
         }
 
@@ -129,7 +129,7 @@ namespace gaseous_server.Controllers
             }
             if (result.IsLockedOut)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.login", "login.two_factor_lockout", null, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_two_factor_lockout, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                 return Unauthorized();
             }
 
@@ -154,7 +154,7 @@ namespace gaseous_server.Controllers
             }
             if (result.IsLockedOut)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.login", "login.recovery_code_lockout", null, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_recovery_code_lockout, new[] { HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                 return Unauthorized();
             }
 
@@ -169,7 +169,7 @@ namespace gaseous_server.Controllers
             await _signInManager.SignOutAsync();
             if (userName != null)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_logged_out", null, new[] { userName });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_logged_out, new[] { userName });
             }
             return Ok();
         }
@@ -312,7 +312,7 @@ namespace gaseous_server.Controllers
             }
 
             await _signInManager.RefreshSignInAsync(user);
-            Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_changed_username", null, new string[] { User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "", desired });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_changed_username, new string[] { User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "", desired });
             return Ok();
         }
 
@@ -385,7 +385,7 @@ namespace gaseous_server.Controllers
                     // add new users to the player role
                     await _userManager.AddToRoleAsync(user, "Player");
 
-                    Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_created_user_with_password", null, new string[] { User.FindFirstValue(ClaimTypes.Name) ?? "", model.Email });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_created_user_with_password, new string[] { User.FindFirstValue(ClaimTypes.Name) ?? "", model.Email });
 
                     return Ok(result);
                 }
@@ -471,7 +471,7 @@ namespace gaseous_server.Controllers
             else
             {
                 await _userManager.DeleteAsync(user);
-                Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_deleted_user", null, new string[] { User.FindFirstValue(ClaimTypes.Name) ?? "", user.Email ?? "" });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_deleted_user, new string[] { User.FindFirstValue(ClaimTypes.Name) ?? "", user.Email ?? "" });
                 return Ok();
             }
         }
@@ -1081,7 +1081,7 @@ namespace gaseous_server.Controllers
         public async Task<IActionResult> SignOutOIDC(string returnUrl = "/")
         {
             await _signInManager.SignOutAsync();
-            Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_signed_out_oidc");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_signed_out_oidc);
             return LocalRedirect(returnUrl);
         }
 
@@ -1091,7 +1091,7 @@ namespace gaseous_server.Controllers
         public async Task<IActionResult> SignOutGoogle(string returnUrl = "/")
         {
             await _signInManager.SignOutAsync();
-            Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_signed_out_google");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_signed_out_google);
             return LocalRedirect(returnUrl);
         }
 
@@ -1101,7 +1101,7 @@ namespace gaseous_server.Controllers
         public async Task<IActionResult> SignOutMicrosoft(string returnUrl = "/")
         {
             await _signInManager.SignOutAsync();
-            Logging.LogKey(Logging.LogType.Information, "process.login", "login.user_signed_out_microsoft");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_signed_out_microsoft);
             return LocalRedirect(returnUrl);
         }
     }

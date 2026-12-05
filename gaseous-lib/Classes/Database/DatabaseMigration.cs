@@ -821,9 +821,7 @@ namespace gaseous_server.Classes
                         if (normalizedExistingType != normalizedColumnType && normalizedExistingType != "text" && normalizedExistingType != "longtext")
                         {
                             // Type mismatch: modify the column to expected type
-                            Logging.LogKey(Logging.LogType.Information, "process.database",
-                                "database.modifying_column_type",
-                                null, new[] { columnName, tableName, existingType, columnType });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_modifying_column_type, new[] { columnName, tableName, existingType, columnType });
                             string alterColumnQuery = $"ALTER TABLE `{tableName}` MODIFY COLUMN `{columnName}` {columnType}";
                             try
                             {
@@ -831,18 +829,14 @@ namespace gaseous_server.Classes
                             }
                             catch (Exception ex)
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.database",
-                                    "database.modify_column_type_failed",
-                                    null, new[] { columnName, tableName, ex.Message }, ex);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_modify_column_type_failed, new[] { columnName, tableName, ex.Message }, ex);
                             }
                         }
                         continue; // Skip this column as it already exists with the correct type
                     }
 
                     // Add the column to the table
-                    Logging.LogKey(Logging.LogType.Information, "process.database",
-                        "database.adding_column_to_table",
-                        null, new[] { columnName, columnType, tableName });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_adding_column_to_table, new[] { columnName, columnType, tableName });
                     string addColumnQuery = $"ALTER TABLE `{tableName}` ADD COLUMN `{columnName}` {columnType}";
                     db.ExecuteNonQuery(addColumnQuery);
                     existingColumns[columnName] = columnType;

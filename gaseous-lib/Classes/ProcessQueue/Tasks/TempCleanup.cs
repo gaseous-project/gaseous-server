@@ -31,7 +31,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                             DirectoryInfo info = new DirectoryInfo(directory);
                             if (info.LastWriteTimeUtc.AddMinutes(5) < DateTime.UtcNow)
                             {
-                                Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.deleting_temporary_decompress_folder", null, new[] { directory });
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_deleting_temporary_decompress_folder, new[] { directory });
                                 Directory.Delete(directory, true);
                             }
                         }
@@ -40,7 +40,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             }
             catch (Exception tcEx)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.error_cleaning_temporary_files", null, null, tcEx);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_error_cleaning_temporary_files, null, tcEx);
             }
         }
     }

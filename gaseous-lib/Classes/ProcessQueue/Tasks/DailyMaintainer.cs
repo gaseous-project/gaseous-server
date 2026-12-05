@@ -19,7 +19,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_daily_maintenance");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_daily_maintenance);
             Classes.Maintenance maintenance = new Maintenance
             {
                 CallingQueueItem = ParentQueueItem

@@ -1,4 +1,4 @@
-﻿
+
 using System.Data;
 using System.Data.SqlClient;
 using System.Diagnostics;
@@ -167,9 +167,7 @@ namespace gaseous_server.Classes
 						{
 							// preflight now points to the first missing version after a run of
 							// present versions — nothing more to check, sequence is intact.
-							Logging.LogKey(Logging.LogType.Information, "process.database",
-								"database.preflight_migration_resources_verified",
-								null, new[] { OuterSchemaVer.ToString(), (preflight - 1).ToString() });
+							Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_preflight_migration_resources_verified, new[] { OuterSchemaVer.ToString(), (preflight - 1).ToString() });
 
 
 						}
@@ -193,9 +191,7 @@ namespace gaseous_server.Classes
 							}
 							catch (Exception backupEx)
 							{
-								Logging.LogKey(Logging.LogType.Critical, "process.database",
-									"database.backup_failed_aborting_migration",
-									null, new[] { backupEx.Message }, backupEx);
+								Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_backup_failed_aborting_migration, new[] { backupEx.Message }, backupEx);
 								System.Environment.Exit(1);
 							}
 						}
@@ -314,15 +310,11 @@ namespace gaseous_server.Classes
 												if (stepTimeout == timeoutSequence[timeoutSequence.Length - 1])
 												{
 													// exhausted all retries
-													Logging.LogKey(Logging.LogType.Critical, "process.database",
-														"database.schema_upgrade_timed_out_all_retries",
-														null, new[] { i.ToString(), stepTimeout.ToString() }, ex);
+													Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_schema_upgrade_timed_out_all_retries, new[] { i.ToString(), stepTimeout.ToString() }, ex);
 												}
 												else
 												{
-													Logging.LogKey(Logging.LogType.Warning, "process.database",
-														"database.schema_upgrade_timed_out_retrying",
-														null, new[] { i.ToString(), stepTimeout.ToString() }, ex);
+													Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_schema_upgrade_timed_out_retrying, new[] { i.ToString(), stepTimeout.ToString() }, ex);
 												}
 											}
 											catch (Exception ex)
@@ -824,7 +816,7 @@ namespace gaseous_server.Classes
 						catch (MySqlException ex) when (IsRetryableMySqlLockError(ex) && attempt < MaxDeadlockRetries)
 						{
 							int delayMs = GetRetryDelayMilliseconds(attempt);
-							Logging.LogKey(Logging.LogType.Warning, "process.database", "database.deadlock_retrying", null, new[] { attempt.ToString(), MaxDeadlockRetries.ToString(), delayMs.ToString() }, ex);
+							Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_deadlock_retrying, new[] { attempt.ToString(), MaxDeadlockRetries.ToString(), delayMs.ToString() }, ex);
 							Thread.Sleep(delayMs);
 						}
 						catch (Exception ex)
@@ -837,7 +829,7 @@ namespace gaseous_server.Classes
 								foreach (string param in Parameters.Keys)
 								{
 									string typeName = Parameters[param]?.GetType().ToString() ?? "unknown";
-									Logging.LogKey(Logging.LogType.Critical, "process.database", param + " = " + Parameters[param] + " (" + typeName + ")");
+									Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_parameter_details, new[] { param, Parameters[param]?.ToString() ?? "", typeName });
 								}
 							}
 #endif
@@ -890,7 +882,7 @@ namespace gaseous_server.Classes
 						catch (MySqlException ex) when (IsRetryableMySqlLockError(ex) && attempt < MaxDeadlockRetries)
 						{
 							int delayMs = GetRetryDelayMilliseconds(attempt);
-							Logging.LogKey(Logging.LogType.Warning, "process.database", "database.deadlock_retrying", null, new[] { attempt.ToString(), MaxDeadlockRetries.ToString(), delayMs.ToString() }, ex);
+							Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_deadlock_retrying, new[] { attempt.ToString(), MaxDeadlockRetries.ToString(), delayMs.ToString() }, ex);
 							Thread.Sleep(delayMs);
 						}
 						catch (Exception ex)

@@ -23,7 +23,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_import_queue_processor");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_import_queue_processor);
 
             if (ImportGame.ImportStates != null)
             {
@@ -38,7 +38,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                     if (subTask == null)
                     {
                         // process the import
-                        Logging.LogKey(Logging.LogType.Information, "process.import_queue_processor", "importqueue.processing_import", null, new[] { importState.FileName });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importqueue_processing_import, new[] { importState.FileName });
                         ParentQueueItem.AddSubTask(QueueItemSubTasks.ImportQueueProcessor, Path.GetFileName(importState.FileName), importState.SessionId, true);
                         // update the import state
                         ImportGame.UpdateImportState(importState.SessionId, ImportStateItem.ImportState.Queued, ImportStateItem.ImportType.Unknown, null);
@@ -54,7 +54,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                     if (subTask == null)
                     {
                         // process the import
-                        Logging.LogKey(Logging.LogType.Warning, "process.import_queue_processor", "importqueue.requeuing_stalled_import", null, new[] { importState.FileName });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importqueue_requeuing_stalled_import, new[] { importState.FileName });
                         ParentQueueItem.AddSubTask(QueueItemSubTasks.ImportQueueProcessor, Path.GetFileName(importState.FileName), importState.SessionId, true);
                     }
                 }
@@ -85,7 +85,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             /// <inheritdoc/>
             public async Task Execute()
             {
-                Logging.LogKey(Logging.LogType.Information, "process.import_queue_processor", "importqueue.processing_import", null, new[] { ParentSubTaskItem.TaskName });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importqueue_processing_import, new[] { ParentSubTaskItem.TaskName });
 
                 // update the import state
                 ImportGame.UpdateImportState((Guid)ParentSubTaskItem.Settings, ImportStateItem.ImportState.Processing, ImportStateItem.ImportType.Unknown, null);
@@ -119,7 +119,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                         !PlatformMapping.SupportedFileExtensions.Contains(Path.GetExtension(importState.FileName), StringComparer.OrdinalIgnoreCase)
                     )
                     {
-                        Logging.LogKey(Logging.LogType.Debug, "process.import_game", "importqueue.skipping_item_not_supported", null, new[] { importState.FileName });
+                        Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.importqueue_skipping_item_not_supported, new[] { importState.FileName });
 
                         // move the file to the errors directory
                         string targetPathWithFileName = importState.FileName.Replace(Config.LibraryConfiguration.LibraryImportDirectory, Config.LibraryConfiguration.LibraryImportErrorDirectory);
@@ -158,7 +158,7 @@ namespace gaseous_server.ProcessQueue.Plugins
 
                         if (!File.Exists(importState.FileName))
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.import_queue_processor", "importqueue.file_not_found", null, new[] { importState.FileName });
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importqueue_file_not_found, new[] { importState.FileName });
                             ImportGame.UpdateImportState((Guid)ParentSubTaskItem.Settings, ImportStateItem.ImportState.Completed, ImportStateItem.ImportType.Rom, ProcessData);
                             return;
                         }
@@ -182,7 +182,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                 }
                 else
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.import_queue_processor", "importqueue.import_not_found", null, new[] { ParentSubTaskItem.TaskName });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importqueue_import_not_found, new[] { ParentSubTaskItem.TaskName });
                 }
 
                 // clean up old completed imports

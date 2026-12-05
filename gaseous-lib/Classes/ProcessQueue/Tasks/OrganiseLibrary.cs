@@ -19,7 +19,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_library_organiser");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_library_organiser);
             Classes.ImportGame importLibraryOrg = new ImportGame
             {
                 CallingQueueItem = this

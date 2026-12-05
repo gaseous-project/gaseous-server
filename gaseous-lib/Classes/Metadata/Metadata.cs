@@ -274,7 +274,7 @@ namespace gaseous_server.Classes.Metadata
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Warning, "Metadata", "Error retrieving metadata of type " + typeof(T).FullName + " with id " + Id + " from source " + SourceType + ": " + ex.Message);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.Metadata_retrieve_failed, new[] { typeof(T).FullName ?? "", Id.ToString(), SourceType.ToString(), ex.Message }, ex);
             }
 
             // if we got here, we've had a problem getting the metadata

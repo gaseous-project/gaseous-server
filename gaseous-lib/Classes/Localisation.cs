@@ -579,7 +579,7 @@ namespace gaseous_server.Classes
             string filePath = Path.Combine(Config.LocalisationPath, locale + ".json");
             if (!System.IO.File.Exists(filePath))
             {
-                Logging.LogKey(Logging.LogType.Information, "Localisation", $"Locale file not found on disk for locale '{locale}': {filePath}");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.Localisation_locale_file_not_found, new[] { locale, filePath });
                 return null;
             }
 

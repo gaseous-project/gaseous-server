@@ -398,7 +398,7 @@ namespace gaseous_server.Controllers
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Warning, "game.image", "gameimage.error_retrieving_image", exceptionValue: ex);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.gameimage_error_retrieving_image, exceptionValue: ex);
                 return NotFound();
             }
         }
@@ -1525,7 +1525,7 @@ namespace gaseous_server.Controllers
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Critical, "process.rom_group", "timered_event.error_occurred", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.timered_event_error_occurred, null, ex);
                     return NotFound();
                 }
             }
