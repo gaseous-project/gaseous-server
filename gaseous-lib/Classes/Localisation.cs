@@ -62,6 +62,8 @@ namespace gaseous_server.Classes
         /// </summary>
         public static Dictionary<string, string> AvailableLanguages => GetLanguages();
 
+        private static List<String> KeysWithNoTranslation = new List<String>();
+
         /// <summary>
         /// Translates a localisation key using the current locale from either client-facing strings or server-only strings.
         /// </summary>
@@ -88,6 +90,21 @@ namespace gaseous_server.Classes
                     return value;
                 }
             }
+
+            // Record keys with no translation for potential diagnostics
+            if (!KeysWithNoTranslation.Contains(key))
+            {
+                KeysWithNoTranslation.Add(key);
+
+                // Write the missing key to a log file
+                string logFilePath = Path.Combine(Config.ConfigurationPath, "missing_translations.log");
+                try
+                {
+                    File.AppendAllText(logFilePath, key + Environment.NewLine);
+                }
+                catch { }
+            }
+
             return key; // fallback
         }
 

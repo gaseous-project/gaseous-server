@@ -120,7 +120,7 @@ namespace gaseous_server.Classes
 					// check if the database exists first - first run must have permissions to create a database
 					string sql = "CREATE DATABASE IF NOT EXISTS `" + Config.DatabaseConfiguration.DatabaseName + "`;";
 					Dictionary<string, object> dbDict = new Dictionary<string, object>();
-					Logging.LogKey(Logging.LogType.Information, "process.database", "database.creating_database_if_not_exists");
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_creating_database_if_not_exists, Array.Empty<string>());
 					ExecuteCMD(sql, dbDict, CacheOptions, 30, "server=" + Config.DatabaseConfiguration.HostName + ";port=" + Config.DatabaseConfiguration.Port + ";userid=" + Config.DatabaseConfiguration.UserName + ";password=" + Config.DatabaseConfiguration.Password);
 
 					// check if schema version table is in place - if not, create the schema version table
@@ -129,7 +129,7 @@ namespace gaseous_server.Classes
 					if (SchemaVersionPresent.Rows.Count == 0)
 					{
 						// no schema table present - create it
-						Logging.LogKey(Logging.LogType.Information, "process.database", "database.schema_version_table_missing_creating");
+						Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_schema_version_table_missing_creating, Array.Empty<string>());
 						sql = "CREATE TABLE `schema_version` (`schema_version` INT NOT NULL, PRIMARY KEY (`schema_version`)); INSERT INTO `schema_version` (`schema_version`) VALUES (0);";
 						ExecuteCMD(sql, dbDict, CacheOptions);
 					}
@@ -170,6 +170,8 @@ namespace gaseous_server.Classes
 							Logging.LogKey(Logging.LogType.Information, "process.database",
 								"database.preflight_migration_resources_verified",
 								null, new[] { OuterSchemaVer.ToString(), (preflight - 1).ToString() });
+
+
 						}
 					}
 
@@ -219,13 +221,15 @@ namespace gaseous_server.Classes
 								if (SchemaVersion.Rows.Count == 0)
 								{
 									// something is broken here... where's the table?
-									Logging.LogKey(Logging.LogType.Critical, "process.database", "database.schema_table_missing_should_not_happen");
+									Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_schema_table_missing_should_not_happen, Array.Empty<string>());
+
 									throw new Exception("schema_version table is missing!");
+
 								}
 								else
 								{
 									int SchemaVer = (int)SchemaVersion.Rows[0][0];
-									Logging.LogKey(Logging.LogType.Information, "process.database", "database.schema_version_is", null, new[] { SchemaVer.ToString() });
+									Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_schema_version_is, new[] { SchemaVer.ToString() });
 									// update schema version variable
 									Database.schema_version = SchemaVer;
 									if (SchemaVer < i)
@@ -259,9 +263,7 @@ namespace gaseous_server.Classes
 												long sqlJournalId = MigrationJournal.Start(i, MigrationJournal.StepType.SqlScript, resourceName);
 												try
 												{
-													Logging.LogKey(Logging.LogType.Information, "process.database",
-														"database.updating_schema_to_version",
-														null, new[] { i.ToString(), stepTimeout.ToString() });
+													Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_updating_schema_to_version, new[] { i.ToString(), stepTimeout.ToString() });
 													await ExecuteCMDAsync(dbScript, dbDict, stepTimeout);
 													MigrationJournal.Complete(sqlJournalId);
 												}
@@ -333,9 +335,7 @@ namespace gaseous_server.Classes
 										if (!stepSucceeded)
 										{
 											string reason = lastException?.Message ?? "Unknown error";
-											Logging.LogKey(Logging.LogType.Critical, "process.database",
-												"database.schema_upgrade_failed_unable_to_continue",
-												null, null, lastException);
+											Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_schema_upgrade_failed_unable_to_continue, Array.Empty<string>());
 
 											if (backupTaken)
 											{
@@ -348,7 +348,8 @@ namespace gaseous_server.Classes
 							}
 						}
 					}
-					Logging.LogKey(Logging.LogType.Information, "process.database", "database.setup_complete");
+					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_setup_complete, Array.Empty<string>());
+
 					break;
 			}
 		}
@@ -788,7 +789,8 @@ namespace gaseous_server.Classes
 			{
 				DataTable RetTable = new DataTable();
 
-				Logging.LogKey(Logging.LogType.Debug, "process.database", "database.connecting_to_database", null, null, null, true);
+				Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_connecting_to_database, Array.Empty<string>(), null, true);
+
 				using (MySqlConnection conn = new MySqlConnection(DBConn))
 				{
 					await conn.OpenAsync();
@@ -809,11 +811,11 @@ namespace gaseous_server.Classes
 					{
 						try
 						{
-							Logging.LogKey(Logging.LogType.Debug, "process.database", "database.executing_sql", null, new[] { SQL }, null, true);
+							Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_executing_sql, new[] { SQL }, null, true);
 							if (Parameters.Count > 0)
 							{
 								string dictValues = string.Join(";", Parameters.Select(x => string.Join("=", x.Key, x.Value)));
-								Logging.LogKey(Logging.LogType.Debug, "process.database", "database.parameters", null, new[] { dictValues }, null, true);
+								Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_parameters, new[] { dictValues }, null, true);
 							}
 
 							RetTable.Load(await cmd.ExecuteReaderAsync());
@@ -827,11 +829,11 @@ namespace gaseous_server.Classes
 						}
 						catch (Exception ex)
 						{
-							Logging.LogKey(Logging.LogType.Critical, "process.database", "database.error_executing_sql", null, new[] { SQL }, ex);
+							Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_error_executing_sql, new[] { SQL }, ex);
 #if DEBUG
 							if (Parameters.Count > 0)
 							{
-								Logging.LogKey(Logging.LogType.Critical, "process.database", "database.parameters");
+								Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_parameters, Array.Empty<string>());
 								foreach (string param in Parameters.Keys)
 								{
 									string typeName = Parameters[param]?.GetType().ToString() ?? "unknown";
@@ -843,7 +845,7 @@ namespace gaseous_server.Classes
 						}
 					}
 
-					Logging.LogKey(Logging.LogType.Debug, "process.database", "database.closing_database_connection", null, null, null, true);
+					Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_closing_database_connection, Array.Empty<string>(), null, true);
 					conn.Close();
 				}
 
@@ -854,7 +856,7 @@ namespace gaseous_server.Classes
 			{
 				int result = 0;
 
-				Logging.LogKey(Logging.LogType.Debug, "process.database", "database.connecting_to_database", null, null, null, true);
+				Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_connecting_to_database, Array.Empty<string>(), null, true);
 				using (MySqlConnection conn = new MySqlConnection(DBConn))
 				{
 					conn.Open();
@@ -875,11 +877,11 @@ namespace gaseous_server.Classes
 					{
 						try
 						{
-							Logging.LogKey(Logging.LogType.Debug, "process.database", "database.executing_sql", null, new[] { SQL }, null, true);
+							Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_executing_sql, new[] { SQL }, null, true);
 							if (Parameters.Count > 0)
 							{
 								string dictValues = string.Join(";", Parameters.Select(x => string.Join("=", x.Key, x.Value)));
-								Logging.LogKey(Logging.LogType.Debug, "process.database", "database.parameters", null, new[] { dictValues }, null, true);
+								Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_parameters, new[] { dictValues }, null, true);
 							}
 
 							result = cmd.ExecuteNonQuery();
@@ -893,14 +895,14 @@ namespace gaseous_server.Classes
 						}
 						catch (Exception ex)
 						{
-							Logging.LogKey(Logging.LogType.Critical, "process.database", "database.error_executing_sql", null, new[] { SQL }, ex);
+							Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_error_executing_sql, new[] { SQL }, ex);
 							Trace.WriteLine("Error executing " + SQL);
 							Trace.WriteLine("Full exception: " + ex.ToString());
 							break;
 						}
 					}
 
-					Logging.LogKey(Logging.LogType.Debug, "process.database", "database.closing_database_connection", null, null, null, true);
+					Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_closing_database_connection, Array.Empty<string>(), null, true);
 					conn.Close();
 				}
 

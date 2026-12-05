@@ -299,12 +299,13 @@ namespace gaseous_server.Classes.Content
                             }
                             else
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.content_manager", "contentmanager.animated_gif_conversion_empty_output_fallback_png");
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_animated_gif_conversion_empty_output_fallback_png, Array.Empty<string>());
+
                             }
                         }
                         catch (Exception ex)
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.content_manager", "contentmanager.animated_gif_conversion_exception_fallback_png", null, new string[] { ex.Message });
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_animated_gif_conversion_exception_fallback_png, new string[] { ex.Message });
                         }
                     }
                     collection.Dispose();
@@ -655,7 +656,7 @@ namespace gaseous_server.Classes.Content
             }
             else
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.content_manager", "contentmanager.file_not_found_attempting_delete_attachment", null, new string[] { filePath, attachmentId.ToString() });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_file_not_found_attempting_delete_attachment, new string[] { filePath, attachmentId.ToString() });
             }
 
             // delete the database record
@@ -837,7 +838,7 @@ namespace gaseous_server.Classes.Content
                 proc.WaitForExit(30000); // 30s timeout for safety
                 if (proc.ExitCode != 0 || !File.Exists(outputPath))
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.content_manager", "contentmanager.ffmpeg_gif_to_mp4_conversion_failed", null, new string[] { proc.ExitCode.ToString(), stdErr });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_ffmpeg_gif_to_mp4_conversion_failed, new string[] { proc.ExitCode.ToString(), stdErr });
                     return null;
                 }
 
@@ -849,7 +850,7 @@ namespace gaseous_server.Classes.Content
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.content_manager", "contentmanager.ffmpeg_gif_to_mp4_conversion_exception", null, new string[] { ex.Message });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_ffmpeg_gif_to_mp4_conversion_exception, new string[] { ex.Message });
                 return null;
             }
         }

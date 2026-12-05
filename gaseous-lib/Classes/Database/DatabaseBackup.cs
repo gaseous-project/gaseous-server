@@ -102,23 +102,23 @@ namespace gaseous_server.Classes
                     restoreCommand
                 });
 
-            // Also write directly to console so it is always visible regardless of
-            // log-level filtering or log-sink failures during critical failure paths.
-            Console.Error.WriteLine();
-            Console.Error.WriteLine("=============================================================");
-            Console.Error.WriteLine(" DATABASE MIGRATION FAILED");
-            Console.Error.WriteLine("=============================================================");
-            Console.Error.WriteLine($" Failed at schema version : {failedVersion}");
-            Console.Error.WriteLine($" Reason                   : {failureReason}");
-            Console.Error.WriteLine($" Backup file              : {backupFilePath}");
-            Console.Error.WriteLine();
-            Console.Error.WriteLine(" To restore your database, run:");
-            Console.Error.WriteLine($"   {restoreCommand}");
-            Console.Error.WriteLine();
-            Console.Error.WriteLine(" Or using the Gaseous CLI:");
-            Console.Error.WriteLine($"   gaseous-cli db restore \"{backupFilePath}\"");
-            Console.Error.WriteLine("=============================================================");
-            Console.Error.WriteLine();
+            // // Also write directly to console so it is always visible regardless of
+            // // log-level filtering or log-sink failures during critical failure paths.
+            // Console.Error.WriteLine();
+            // Console.Error.WriteLine("=============================================================");
+            // Console.Error.WriteLine(" DATABASE MIGRATION FAILED");
+            // Console.Error.WriteLine("=============================================================");
+            // Console.Error.WriteLine($" Failed at schema version : {failedVersion}");
+            // Console.Error.WriteLine($" Reason                   : {failureReason}");
+            // Console.Error.WriteLine($" Backup file              : {backupFilePath}");
+            // Console.Error.WriteLine();
+            // Console.Error.WriteLine(" To restore your database, run:");
+            // Console.Error.WriteLine($"   {restoreCommand}");
+            // Console.Error.WriteLine();
+            // Console.Error.WriteLine(" Or using the Gaseous CLI:");
+            // Console.Error.WriteLine($"   gaseous-cli db restore \"{backupFilePath}\"");
+            // Console.Error.WriteLine("=============================================================");
+            // Console.Error.WriteLine();
         }
 
         /// <summary>

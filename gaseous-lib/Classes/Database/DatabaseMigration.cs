@@ -33,7 +33,7 @@ namespace gaseous_server.Classes
             Dictionary<string, object> dbDict = new Dictionary<string, object>();
             DataTable data;
 
-            Logging.LogKey(Logging.LogType.Information, "process.database", "database.checking_pre_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_checking_pre_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() });
 
             switch (DatabaseType)
             {
@@ -41,7 +41,7 @@ namespace gaseous_server.Classes
                     switch (TargetSchemaVersion)
                     {
                         case 1005:
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.running_pre_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_running_pre_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() });
 
                             // there was a mistake at dbschema version 1004-1005
                             // the first preview release of v1.7 reused dbschema version 1004
@@ -52,7 +52,7 @@ namespace gaseous_server.Classes
                             data = await db.ExecuteCMDAsync(sql, dbDict);
                             if (data.Rows.Count == 0)
                             {
-                                Logging.LogKey(Logging.LogType.Information, "process.database", "database.schema_version_requires_missing_table", null, new[] { TargetSchemaVersion.ToString() });
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_schema_version_requires_missing_table, new[] { TargetSchemaVersion.ToString() });
 
                                 string resourceName = "gaseous_lib.Support.Database.MySQL.gaseous-fix-1005.sql";
                                 string dbScript = "";
@@ -66,7 +66,7 @@ namespace gaseous_server.Classes
                                         dbScript = await reader.ReadToEndAsync();
 
                                         // apply schema!
-                                        Logging.LogKey(Logging.LogType.Information, "process.database", "database.applying_schema_version_fix_prior_to", null, new[] { "1005" });
+                                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_applying_schema_version_fix_prior_to, new[] { "1005" });
                                         await db.ExecuteCMDAsync(dbScript, dbDict, 180);
                                     }
                                 }
@@ -74,7 +74,7 @@ namespace gaseous_server.Classes
                             break;
 
                         case 1027:
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.running_pre_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_running_pre_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() });
                             // create the basic relation tables
                             // this is a blocking task
                             await Storage.CreateRelationsTables<HasheousClient.Models.Metadata.IGDB.Game>();
@@ -96,7 +96,7 @@ namespace gaseous_server.Classes
                                     // column exists, drop it
                                     sql = $"ALTER TABLE {table} DROP COLUMN SourceId;"; // MySQL does not support IF EXISTS in ALTER TABLE
                                     await db.ExecuteCMDAsync(sql, dbDict);
-                                    Logging.LogKey(Logging.LogType.Information, "process.database", "database.dropped_sourceid_column_from_table", null, new[] { table });
+                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_dropped_sourceid_column_from_table, new[] { table });
                                 }
 
                                 switch (table)
@@ -119,7 +119,7 @@ namespace gaseous_server.Classes
                                             if (!string.IsNullOrEmpty(sql))
                                             {
                                                 await db.ExecuteCMDAsync(sql, dbDict);
-                                                Logging.LogKey(Logging.LogType.Information, "process.database", "database.dropped_column_from_releasedate_table", null, new[] { row["COLUMN_NAME"].ToString() ?? "" });
+                                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_dropped_column_from_releasedate_table, new[] { row["COLUMN_NAME"].ToString() ?? "" });
                                             }
                                         }
                                         break;
@@ -128,7 +128,7 @@ namespace gaseous_server.Classes
                             break;
 
                         case 1031:
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.running_pre_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_running_pre_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() });
                             // build tables for metadata storage
                             TableBuilder.BuildTables();
                             sql = "RENAME TABLE AgeGroup TO Metadata_AgeGroup; RENAME TABLE ClearLogo TO Metadata_ClearLogo;";
@@ -137,7 +137,7 @@ namespace gaseous_server.Classes
                             break;
 
                         case 1035:
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.running_pre_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_running_pre_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() });
 
                             // ensure that the relation tables for games and platforms are built before we attempt to update the database schema
                             await Storage.CreateRelationsTables<HasheousClient.Models.Metadata.IGDB.Game>();
@@ -157,8 +157,7 @@ namespace gaseous_server.Classes
             Dictionary<string, object> dbDict = new Dictionary<string, object>();
             DataTable data;
 
-            Logging.LogKey(Logging.LogType.Information, "process.database",
-                "database.running_post_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_running_post_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() });
 
             switch (DatabaseType)
             {
@@ -197,7 +196,7 @@ namespace gaseous_server.Classes
 
                         case 1023:
                             // load country list
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.adding_country_lookup_table_contents");
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_adding_country_lookup_table_contents);
 
                             string countryResourceName = "gaseous_lib.Support.Country.txt";
                             using (Stream stream = assembly.GetManifestResourceStream(countryResourceName))
@@ -217,7 +216,7 @@ namespace gaseous_server.Classes
                             }
 
                             // load language list
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.adding_language_lookup_table_contents");
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_adding_language_lookup_table_contents);
 
                             string languageResourceName = "gaseous_lib.Support.Language.txt";
                             using (Stream stream = assembly.GetManifestResourceStream(languageResourceName))
@@ -241,7 +240,7 @@ namespace gaseous_server.Classes
                             // attempt to re-import signature dats
 
                             // delete existing signature sources to allow re-import
-                            Logging.LogKey(Logging.LogType.Information, "process.database", "database.deleting_existing_signature_sources");
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_deleting_existing_signature_sources);
                             sql = "DELETE FROM Signatures_Sources;";
                             db.ExecuteNonQuery(sql);
 
@@ -322,9 +321,7 @@ namespace gaseous_server.Classes
                                             // a ROM that was placed outside the managed library structure.
                                             if (pathParts.Length != 3)
                                             {
-                                                Logging.LogKey(Logging.LogType.Warning, "process.database",
-                                                    "database.rom_path_unexpected_segment_count",
-                                                    null, new[] { existingPath, pathParts.Length.ToString() });
+                                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_rom_path_unexpected_segment_count, new[] { existingPath, pathParts.Length.ToString() });
                                             }
                                             newPath = existingPath;
                                         }
@@ -342,7 +339,7 @@ namespace gaseous_server.Classes
                                         }
                                     }
 
-                                    Logging.LogKey(Logging.LogType.Information, "process.database", "database.updating_rom_path_from_to", null, new[] { existingPath, newPath });
+                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_updating_rom_path_from_to, new[] { existingPath, newPath });
 
                                     sql = "UPDATE Games_Roms SET RelativePath = @newpath WHERE Id = @id;";
                                     dbDict = new Dictionary<string, object>
@@ -402,12 +399,12 @@ namespace gaseous_server.Classes
                            );";
 
             int deletedCount = db.ExecuteNonQuery(sql);
-            Logging.LogKey(Logging.LogType.Information, "process.database", "database.migrated_legacy_date_settings_total", null, new[] { deletedCount.ToString() });
+            // Logging.LogKey(Logging.LogType.Information, "process.database", "database.migrated_legacy_date_settings_total", null, new[] { deletedCount.ToString() });
         }
 
         public static async Task UpgradeScriptBackgroundTasks()
         {
-            Logging.LogKey(Logging.LogType.Information, "process.database", "database.starting_background_upgrade_tasks");
+            // Logging.LogKey(Logging.LogType.Information, "process.database", "database.starting_background_upgrade_tasks");
             foreach (int TargetSchemaVersion in BackgroundUpgradeTargetSchemaVersions)
             {
                 try
@@ -425,7 +422,7 @@ namespace gaseous_server.Classes
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.database", "database.error_during_background_upgrade_for_schema_version", null, new[] { TargetSchemaVersion.ToString() }, ex);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_error_during_background_upgrade_for_schema_version, new[] { TargetSchemaVersion.ToString() }, ex);
                 }
             }
 
@@ -446,7 +443,7 @@ namespace gaseous_server.Classes
             DataTable data = db.ExecuteCMD(sql);
             if (data.Rows.Count > 0)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.signature_ingest", "database.update_updating_database_entries_total", null, new[] { data.Rows.Count.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_update_updating_database_entries_total, new[] { data.Rows.Count.ToString() });
                 int Counter = 0;
                 int LastCounterCheck = 0;
                 foreach (DataRow row in data.Rows)
@@ -526,9 +523,7 @@ namespace gaseous_server.Classes
                     if ((Counter - LastCounterCheck) >= 100 || Counter == data.Rows.Count)
                     {
                         LastCounterCheck = Counter;
-                        Logging.LogKey(Logging.LogType.Information, "process.signature_ingest",
-                            "database.update_updating_database_entries_progress",
-                            null, new[] { Counter.ToString(), data.Rows.Count.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_update_updating_database_entries_progress, new[] { Counter.ToString(), data.Rows.Count.ToString() });
                     }
                 }
             }
@@ -550,7 +545,7 @@ namespace gaseous_server.Classes
             if (viewCheck.Rows.Count == 0)
             {
                 // View doesn't exist, skip migration
-                Logging.LogKey(Logging.LogType.Information, "process.database", "database.view_does_not_exist_skipping_migration", null, new[] { "view_Games_Roms" });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_view_does_not_exist_skipping_migration, new[] { "view_Games_Roms" });
                 return;
             }
 
@@ -559,7 +554,7 @@ namespace gaseous_server.Classes
             long count = 1;
             foreach (DataRow row in data.Rows)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.database", "database.migration_updating_rom_table_for_rom", null, new[] { count.ToString(), data.Rows.Count.ToString(), (string)row["Name"] });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_migration_updating_rom_table_for_rom, new[] { count.ToString(), data.Rows.Count.ToString(), (string)row["Name"] });
 
                 GameLibrary.LibraryItem library = await GameLibrary.GetLibrary((int)row["LibraryId"]);
                 HashObject hash = new HashObject()
@@ -726,9 +721,9 @@ namespace gaseous_server.Classes
                     if (Convert.ToInt32(result.Rows[0][0]) > 0)
                     {
                         // The table exists, so we will rename it
-                        Logging.LogKey(Logging.LogType.Information, "process.database",
-                            "database.renaming_table_to_metadata_prefix",
-                            null, new[] { tableName, $"Metadata_{tableName}" });
+                        // Logging.LogKey(Logging.LogType.Information, "process.database",
+                        //     "database.renaming_table_to_metadata_prefix",
+                        //     null, new[] { tableName, $"Metadata_{tableName}" });
 
                         string renameTableQuery = $"ALTER TABLE `{tableName}` RENAME TO `Metadata_{tableName}`";
                         db.ExecuteNonQuery(renameTableQuery);
