@@ -60,7 +60,7 @@ namespace gaseous_server.Classes
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "decompression_plugin_load_failed", null, new string[] { type.Name }, ex);
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_decompression_plugin_load_failed, new[] { type.Name }, ex);
                     }
                 }
 
@@ -140,13 +140,13 @@ namespace gaseous_server.Classes
 
                 fileHash.FileExtension = matchingPlugin.Extension;
 
-                Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.decompressing_file_to_path", null, new string[] { filePath, ExtractPath });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_decompressing_file_to_path, new string[] { filePath, ExtractPath });
                 if (!Directory.Exists(ExtractPath)) { Directory.CreateDirectory(ExtractPath); }
                 try
                 {
                     await matchingPlugin.DecompressFile(filePath, ExtractPath);
 
-                    Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.processing_decompressed_files_for_signature_matches");
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_processing_decompressed_files_for_signature_matches);
 
                     // extract hashes of all files in the archive and add to fileHash.ArchiveContents
                     List<ArchiveData> archiveFiles = new List<ArchiveData>();
@@ -170,7 +170,7 @@ namespace gaseous_server.Classes
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Critical, "process.get_signature", "getsignature.error_processing_compressed_file", null, new string[] { filePath }, ex);
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.getsignature_error_processing_compressed_file, new string[] { filePath }, ex);
                 }
             }
 
@@ -185,7 +185,7 @@ namespace gaseous_server.Classes
         /// <returns>A task that represents the asynchronous operation. The task result contains the discovered file signature.</returns>
         public async Task<(FileHash, Signatures_Games)> GetFileSignatureAsync(GameLibrary.LibraryItem library, FileHash fileHash)
         {
-            Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.getting_signature_for_file", null, new string[] { fileHash.FullFilePath });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_getting_signature_for_file, new string[] { fileHash.FullFilePath });
 
             gaseous_server.Models.Signatures_Games discoveredSignature = new gaseous_server.Models.Signatures_Games();
 
@@ -193,7 +193,7 @@ namespace gaseous_server.Classes
 
             discoveredSignature = await _GetFileSignatureAsync(fileHash, fi.Name, fi.Extension, fi.Length, fileHash.FileName, false);
 
-            Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.processing_decompressed_files_for_signature_matches");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_processing_decompressed_files_for_signature_matches);
 
             if (discoveredSignature.Rom.Attributes == null)
             {
@@ -235,19 +235,19 @@ namespace gaseous_server.Classes
 
         private async Task<Signatures_Games> _GetFileSignatureAsync(FileHash hash, string ImageName, string ImageExtension, long ImageSize, string GameFileImportPath, bool IsInZip)
         {
-            Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.checking_signature_for_file", null, new string[] { GameFileImportPath, hash.Hash.md5hash, hash.Hash.sha1hash, hash.Hash.sha256hash, hash.Hash.crc32hash });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_checking_signature_for_file, new string[] { GameFileImportPath, hash.Hash.md5hash, hash.Hash.sha1hash, hash.Hash.sha256hash, hash.Hash.crc32hash });
 
             // setup plugins
             List<Plugins.FileSignatures.IFileSignaturePlugin> plugins = new List<Plugins.FileSignatures.IFileSignaturePlugin>();
 
             if (Config.MetadataConfiguration.SignatureSource != HasheousClient.Models.MetadataModel.SignatureSources.LocalOnly)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.hasheous_enabled_searching_remote_then_local");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_hasheous_enabled_searching_remote_then_local);
                 plugins.Add(new Plugins.FileSignatures.Hasheous());
             }
             else
             {
-                Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.hasheous_disabled_searching_local_only");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_hasheous_disabled_searching_local_only);
             }
             plugins.Add(new Plugins.FileSignatures.Database());
             plugins.Add(new Plugins.FileSignatures.InspectFile());
@@ -274,10 +274,10 @@ namespace gaseous_server.Classes
             }
             string gameYearArg = parsedYear.ToString();
             string gameSystemArg = discoveredSignature.Game?.System ?? "";
-            Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.determined_import_file_as", null, new string[] { gameNameArg, gameYearArg, gameSystemArg });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_determined_import_file_as, new string[] { gameNameArg, gameYearArg, gameSystemArg });
             string platformNameArg = discoveredSignature.Flags?.PlatformName ?? "";
             string platformIdArg = (discoveredSignature.Flags?.PlatformId ?? 0).ToString();
-            Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.platform_determined_to_be", null, new string[] { platformNameArg, platformIdArg });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_platform_determined_to_be, new string[] { platformNameArg, platformIdArg });
 
             return discoveredSignature;
         }

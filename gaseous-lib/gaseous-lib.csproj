@@ -15,6 +15,10 @@
     <DocumentationFile>bin\Release\net10.0\gaseous-lib.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../gaseous-lib.SourceGenerators/gaseous-lib.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <AdditionalFiles Include="Support/Localisation/en.json" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="gaseous-signature-parser" Version="2.7.6" />
     <PackageReference Include="hasheous-client" Version="1.5.8" />
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.0.0" />

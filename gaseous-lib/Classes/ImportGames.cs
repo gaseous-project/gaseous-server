@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Data;
 using System.IO.Compression;
@@ -149,7 +149,7 @@ namespace gaseous_server.Classes
                 }
             }
 
-            Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.file_added_to_import_queue", null, new string[] { FileName, Method.ToString(), UserId });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_file_added_to_import_queue, new string[] { FileName, Method.ToString(), UserId });
 
             // check if there is an ImportQueueProcessor running
             ProcessQueue.QueueProcessor.QueueItem? queueItem = ProcessQueue.QueueProcessor.QueueItems.Find(x => x.ItemType == ProcessQueue.QueueItemType.ImportQueueProcessor);
@@ -320,7 +320,7 @@ namespace gaseous_server.Classes
             {
                 string[] importContents = Directory.GetFiles(ImportPath, "*.*", SearchOption.AllDirectories);
 
-                Logging.LogKey(Logging.LogType.Information, "process.import_games", "importgames.found_files_to_process", null, new string[] { importContents.Length.ToString(), ImportPath });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgames_found_files_to_process, new string[] { importContents.Length.ToString(), ImportPath });
 
                 // import files first
                 int importCount = 1;
@@ -335,7 +335,7 @@ namespace gaseous_server.Classes
             }
             else
             {
-                Logging.LogKey(Logging.LogType.Critical, "process.import_games", "importgames.import_directory_does_not_exist", null, new string[] { ImportPath });
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.importgames_import_directory_does_not_exist, new string[] { ImportPath });
                 throw new DirectoryNotFoundException("Invalid path: " + ImportPath);
             }
         }
@@ -379,7 +379,7 @@ namespace gaseous_server.Classes
                     if (FilePath.StartsWith(Config.LibraryConfiguration.LibraryImportDirectory))
                     {
                         // import source was the import directory
-                        Logging.LogKey(Logging.LogType.Warning, "process.import_game", "importgame.file_already_in_database_moving_to_duplicates", null, new string[] { FilePath, Config.LibraryConfiguration.LibraryImportDuplicatesDirectory });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importgame_file_already_in_database_moving_to_duplicates, new string[] { FilePath, Config.LibraryConfiguration.LibraryImportDuplicatesDirectory });
 
                         string targetPathWithFileName = FilePath.Replace(Config.LibraryConfiguration.LibraryImportDirectory, Config.LibraryConfiguration.LibraryImportDuplicatesDirectory);
                         string targetPath = Path.GetDirectoryName(targetPathWithFileName);
@@ -393,7 +393,7 @@ namespace gaseous_server.Classes
                     else if (FilePath.StartsWith(Config.LibraryConfiguration.LibraryUploadDirectory))
                     {
                         // import source was the upload directory
-                        Logging.LogKey(Logging.LogType.Warning, "process.import_game", "importgame.file_already_in_database_skipping_import", null, new string[] { FilePath });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importgame_file_already_in_database_skipping_import, new string[] { FilePath });
 
                         // delete the file
                         File.Delete(FilePath);
@@ -403,7 +403,7 @@ namespace gaseous_server.Classes
                 }
                 else
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.file_not_in_database_processing", null, new string[] { FilePath });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_file_not_in_database_processing, new string[] { FilePath });
 
                     GameLibrary.LibraryItem gameLibrary = GameLibrary.GetDefaultLibrary;
                     if (GameFileInfo.ContainsKey("libraryId"))
@@ -446,7 +446,7 @@ namespace gaseous_server.Classes
                         }
                         catch (Exception ex)
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.import_game", "importgame.error_searching_for_game_in_igdb", null, new string[] { ex.Message });
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importgame_error_searching_for_game_in_igdb, new string[] { ex.Message });
                         }
 
                     }
@@ -500,7 +500,7 @@ namespace gaseous_server.Classes
             catch (Exception ex)
             {
                 // handle the exception (e.g., log it)
-                Logging.LogKey(Logging.LogType.Warning, "process.import_game", "import_game.failed", exceptionValue: ex);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importgame_failed, new[] { ex.Message }, ex);
             }
         }
 
@@ -586,7 +586,7 @@ namespace gaseous_server.Classes
                         }
                         MetadataManagement.PurgeItemFromCache((long)map.Id);
 
-                        Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.no_source_found_for", null, new string[] { source.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_no_source_found_for, new string[] { source.ToString() });
                         continue;
                     }
                     else if (signatureSource != null && mapSource == null)
@@ -602,7 +602,7 @@ namespace gaseous_server.Classes
                     else if (signatureSource == null && mapSource == null)
                     {
                         // source does not exist in the map or the signature - do nothing
-                        Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.no_source_found_for", null, new string[] { source.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_no_source_found_for, new string[] { source.ToString() });
                         continue;
                     }
                     else
@@ -740,7 +740,7 @@ namespace gaseous_server.Classes
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.import_game", "importgame.failed_game_id_lookup", null, null, ex);
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.importgame_failed_game_id_lookup, null, ex);
                     }
                 }
             }
@@ -756,7 +756,7 @@ namespace gaseous_server.Classes
 
             foreach (SearchType searchType in searchTypesToUse)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.search_type", null, new string[] { searchType.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_search_type, new string[] { searchType.ToString() });
                 Game[] games = await Metadata.Games.SearchForGame(SearchCandidates, PlatformId, searchType);
                 if (games != null)
                 {
@@ -764,12 +764,12 @@ namespace gaseous_server.Classes
                     {
                         // exact match!
                         determinedGame = await Metadata.Games.GetGame(MetadataSources.IGDB, (long)games[0].Id);
-                        Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.igdb_game", null, new string[] { determinedGame.Name });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_igdb_game, new string[] { determinedGame.Name });
                         break;
                     }
                     else if (games.Length > 0)
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.search_results_found", null, new string[] { games.Length.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_search_results_found, new string[] { games.Length.ToString() });
 
                         // quite likely we've found sequels and alternate types
                         foreach (Game game in games)
@@ -780,7 +780,7 @@ namespace gaseous_server.Classes
                                 {
                                     // found game title matches the search candidate
                                     determinedGame = await Metadata.Games.GetGame(MetadataSources.IGDB, (long)games[0].Id);
-                                    Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.found_exact_match");
+                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_found_exact_match);
                                     break;
                                 }
                             }
@@ -793,12 +793,12 @@ namespace gaseous_server.Classes
                     }
                     else
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.no_search_results_found");
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_no_search_results_found);
                     }
                 }
                 else
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.no_search_results_found");
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_no_search_results_found);
                 }
             }
 
@@ -810,7 +810,7 @@ namespace gaseous_server.Classes
             string destSlug = "";
             if (determinedGame.Id == null)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.unable_to_determine_game");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_unable_to_determine_game);
             }
 
             return determinedGame;
@@ -1052,7 +1052,7 @@ namespace gaseous_server.Classes
                 }
             }
 
-            Logging.LogKey(Logging.LogType.Information, "process.import_game", "importgame.search_candidates", null, new string[] { String.Join(", ", distinctCandidates) });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.importgame_search_candidates, new string[] { String.Join(", ", distinctCandidates) });
 
             return distinctCandidates;
         }
@@ -1142,20 +1142,20 @@ namespace gaseous_server.Classes
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.move_game_rom", "movegamrom.unable_to_move_rom", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.movegamrom_unable_to_move_rom, null, ex);
                 }
 
                 if (romPath == DestinationPath)
                 {
-                    Logging.LogKey(Logging.LogType.Debug, "process.move_game_rom", "movegamrom.destination_same_as_current_aborting");
+                    Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.movegamrom_destination_same_as_current_aborting);
                     return true;
                 }
                 else
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.move_game_rom", "movegamrom.moving_file_to_destination", null, new string[] { romPath, DestinationPath });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.movegamrom_moving_file_to_destination, new string[] { romPath, DestinationPath });
                     if (File.Exists(DestinationPath))
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.move_game_rom", "movegamrom.same_name_exists_at_destination_aborting");
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.movegamrom_same_name_exists_at_destination_aborting);
                         return false;
                     }
                     else
@@ -1182,14 +1182,14 @@ namespace gaseous_server.Classes
             }
             else
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.move_game_rom", "movegamrom.file_appears_missing", null, new string[] { romPath });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.movegamrom_file_appears_missing, new string[] { romPath });
                 return false;
             }
         }
 
         public async Task OrganiseLibrary()
         {
-            Logging.LogKey(Logging.LogType.Information, "process.organise_library", "organiselibrary.starting_default_library_organisation");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.organiselibrary_starting_default_library_organisation);
 
             GameLibrary.LibraryItem library = GameLibrary.GetDefaultLibrary;
 
@@ -1205,7 +1205,7 @@ namespace gaseous_server.Classes
                 for (int i = 0; i < romDT.Rows.Count; i++)
                 {
                     SetStatus(i, romDT.Rows.Count, "Processing file " + romDT.Rows[i]["name"]);
-                    Logging.LogKey(Logging.LogType.Information, "process.organise_library", "organiselibrary.processing_rom", null, new string[] { i.ToString(), romDT.Rows.Count.ToString(), romDT.Rows[i]["name"].ToString() });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.organiselibrary_processing_rom, new string[] { i.ToString(), romDT.Rows.Count.ToString(), romDT.Rows[i]["name"].ToString() });
                     long RomId = (long)romDT.Rows[i]["id"];
                     await MoveGameFile(RomId, false);
                 }
@@ -1215,7 +1215,7 @@ namespace gaseous_server.Classes
             // clean up empty directories
             DeleteOrphanedDirectories(GameLibrary.GetDefaultLibrary.Path);
 
-            Logging.LogKey(Logging.LogType.Information, "process.organise_library", "organiselibrary.finished_default_library_organisation");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.organiselibrary_finished_default_library_organisation);
         }
 
         public static void DeleteOrphanedDirectories(string startLocation)
@@ -1237,14 +1237,14 @@ namespace gaseous_server.Classes
 
         public async Task LibrarySpecificScan(GameLibrary.LibraryItem library)
         {
-            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.starting_scan_of_library", null, new string[] { library.Name });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_starting_scan_of_library, new string[] { library.Name });
 
             Database db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionString);
 
             // force load of platform mapping tables
             List<PlatformMapping.PlatformMapItem> _platformMap = PlatformMapping.PlatformMap;
 
-            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.looking_for_duplicate_library_files_to_clean_up");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_looking_for_duplicate_library_files_to_clean_up);
             DataTable duplicateMetadataMaps = await db.ExecuteCMDAsync("SELECT DISTINCT r1.MetadataMapId FROM Games_Roms r1 INNER JOIN Games_Roms r2 WHERE r1.Id > r2.Id AND r1.MD5 = r2.MD5 AND r1.LibraryId=@libraryid AND r2.LibraryId=@libraryid AND r1.MetadataMapId IS NOT NULL;", new Dictionary<string, object>()
             {
                 { "libraryid", library.Id }
@@ -1270,7 +1270,7 @@ namespace gaseous_server.Classes
 
                 foreach (var entry in rowsToDelete)
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.deleting_database_entry_for_file_with_incorrect_directory", null, new string[] { entry.Path });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_deleting_database_entry_for_file_with_incorrect_directory, new string[] { entry.Path });
                     string deleteSql = "DELETE FROM Games_Roms WHERE Id=@id AND LibraryId=@libraryid";
                     var deleteDict = new Dictionary<string, object>
                     {
@@ -1286,7 +1286,7 @@ namespace gaseous_server.Classes
             dtRoms = await db.ExecuteCMDAsync(sql, dbDict);
 
             // search for files in the library that aren't in the database
-            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.looking_for_orphaned_library_files_to_add");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_looking_for_orphaned_library_files_to_add);
             string[] LibraryFiles = Directory.GetFiles(library.Path, "*.*", SearchOption.AllDirectories);
             int StatusCount = 0;
             foreach (string LibraryFile in LibraryFiles)
@@ -1319,7 +1319,7 @@ namespace gaseous_server.Classes
             dtRoms = await db.ExecuteCMDAsync(sql, dbDict);
 
             // Check all roms to see if their local file still exists
-            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.checking_library_files_exist_on_disk");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_checking_library_files_exist_on_disk);
             StatusCount = 0;
 
             if (dtRoms.Rows.Count > 0)
@@ -1333,7 +1333,7 @@ namespace gaseous_server.Classes
                     string romPath = (string)dtRoms.Rows[i]["Path"];
 
                     SetStatus(StatusCount, dtRoms.Rows.Count, $"Processing file {romPath}");
-                    Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.processing_rom_at_path", null, new string[] { romPath });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_processing_rom_at_path, new string[] { romPath });
 
                     string fileName = Path.GetFileName(romPath);
                     string fileExt = Path.GetExtension(romPath);
@@ -1351,23 +1351,23 @@ namespace gaseous_server.Classes
                         }
                         catch (Exception ex)
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.library_scan", "libraryscan.unable_to_compute_path", null, null, ex);
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.libraryscan_unable_to_compute_path, null, ex);
                         }
 
                         if (library.IsDefaultLibrary && romPath != computedPath)
                         {
-                            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.rom_found_needs_to_be_moved", null, new string[] { romPath });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_rom_found_needs_to_be_moved, new string[] { romPath });
                             await MoveGameFile(romId, false);
                         }
                         else
                         {
-                            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.rom_found", null, new string[] { romPath });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_rom_found, new string[] { romPath });
                         }
                     }
                     else
                     {
                         // File doesn't exist where it's supposed to be! Delete it from the db
-                        Logging.LogKey(Logging.LogType.Warning, "process.library_scan", "libraryscan.deleting_orphaned_database_entry_for_file", null, new string[] { romPath });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.libraryscan_deleting_orphaned_database_entry_for_file, new string[] { romPath });
 
                         string deleteSql = "DELETE FROM Games_Roms WHERE Id = @id AND LibraryId = @libraryid";
                         var deleteDict = new Dictionary<string, object>
@@ -1381,7 +1381,7 @@ namespace gaseous_server.Classes
                 }
             }
 
-            Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.library_scan_completed");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_library_scan_completed);
         }
     }
 }

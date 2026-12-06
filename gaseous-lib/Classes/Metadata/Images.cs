@@ -131,7 +131,7 @@ namespace gaseous_server.Classes.Metadata
 
                 if (!File.Exists(imagePath))
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "ImageCache", $"Attempted to add image path to cache for key {cacheKey}, but the file does not exist at path: {imagePath}");
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.ImageCache_add_missing_file, new[] { cacheKey, imagePath });
                     return;
                 }
 
@@ -182,7 +182,7 @@ namespace gaseous_server.Classes.Metadata
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "ImageCache", $"Failed to write image path to disk cache for key {cacheKey}: {ex.Message}");
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.ImageCache_write_failed, new[] { cacheKey, ex.Message }, ex);
                 }
             }
 
@@ -231,7 +231,7 @@ namespace gaseous_server.Classes.Metadata
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "ImageCache", $"Failed to read image path from disk cache for key {cacheKey}: {ex.Message}");
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.ImageCache_read_failed, new[] { cacheKey, ex.Message }, ex);
                     }
                 }
 
@@ -264,7 +264,7 @@ namespace gaseous_server.Classes.Metadata
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "ImageCache", $"Failed to delete image path from disk cache for key {cacheKey}: {ex.Message}");
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.ImageCache_delete_failed, new[] { cacheKey, ex.Message }, ex);
                     }
                 }
             }
@@ -370,7 +370,7 @@ namespace gaseous_server.Classes.Metadata
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "ImageCache", $"Failed to cleanup disk cache: {ex.Message}");
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.ImageCache_cleanup_failed, new[] { ex.Message }, ex);
                 }
             }
         }
@@ -568,7 +568,7 @@ namespace gaseous_server.Classes.Metadata
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Warning, "ImageHandling", $"Failed to get image for MetadataMapId {MetadataMapId}, Source {MetadataSource}, ImageType {imageType}, ImageId {ImageId}: {ex.Message}", exceptionValue: ex);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.ImageHandling_get_image_failed, new[] { MetadataMapId.ToString(), MetadataSource.ToString(), imageType.ToString(), ImageId.ToString(), ex.Message }, ex);
                 return null;
             }
         }

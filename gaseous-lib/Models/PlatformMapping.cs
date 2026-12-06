@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Data;
 using System.Linq;
@@ -43,23 +43,23 @@ namespace gaseous_server.Models
                     // check if it exists first - only add if it doesn't exist
                     try
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.platform_map", "platformmap.checking_if_in_database", null, new[] { mapItem.IGDBName });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmap_checking_if_in_database, new[] { mapItem.IGDBName });
                         PlatformMapItem item = await GetPlatformMap(mapItem.IGDBId);
                         // exists
                         if (ResetToDefault == false)
                         {
                             await WriteAvailableEmulators(mapItem);
-                            Logging.LogKey(Logging.LogType.Information, "process.platform_map", "platformmap.skipping_import_already_in_database", null, new[] { mapItem.IGDBName });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmap_skipping_import_already_in_database, new[] { mapItem.IGDBName });
                         }
                         else
                         {
                             await WritePlatformMap(mapItem, true, true, true);
-                            Logging.LogKey(Logging.LogType.Information, "process.platform_map", "platformmap.overwriting_with_default_values", null, new[] { mapItem.IGDBName });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmap_overwriting_with_default_values, new[] { mapItem.IGDBName });
                         }
                     }
                     catch
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.platform_map", "platformmap.importing_from_predefined_data", null, new[] { mapItem.IGDBName });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmap_importing_from_predefined_data, new[] { mapItem.IGDBName });
                         // doesn't exist - add it
                         await WritePlatformMap(mapItem, false, true, true);
                     }
@@ -87,13 +87,13 @@ namespace gaseous_server.Models
                     PlatformMapItem item = await GetPlatformMap(mapItem.IGDBId);
 
                     // still here? we must have found the item we're looking for! overwrite it
-                    Logging.LogKey(Logging.LogType.Information, "process.platform_map", "platformmap.replacing_from_external_json", null, new[] { mapItem.IGDBName });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmap_replacing_from_external_json, new[] { mapItem.IGDBName });
                     await WritePlatformMap(mapItem, true, true);
                 }
                 catch
                 {
                     // we caught a not found error, insert a new record
-                    Logging.LogKey(Logging.LogType.Information, "process.platform_map", "platformmap.importing_from_external_json", null, new[] { mapItem.IGDBName });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmap_importing_from_external_json, new[] { mapItem.IGDBName });
                     await WritePlatformMap(mapItem, false, true);
                 }
             }
@@ -224,7 +224,7 @@ namespace gaseous_server.Models
             else
             {
                 Exception exception = new Exception("Platform Map Id " + Id + " does not exist.");
-                Logging.LogKey(Logging.LogType.Critical, "process.platform_map", "platformmap.id_does_not_exist", null, new[] { Id.ToString() }, exception);
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.platformmap_id_does_not_exist, new[] { Id.ToString() }, exception);
                 throw exception;
             }
         }
@@ -501,7 +501,7 @@ namespace gaseous_server.Models
         {
             if (Signature.Game != null)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.platform_mapping", "platformmapping.determining_platform_based_on_extension_or_system", null, new[] { ImageExtension, Signature.Game.System });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmapping_determining_platform_based_on_extension_or_system, new[] { ImageExtension, Signature.Game.System });
             }
 
             bool PlatformFound = false;
@@ -519,7 +519,7 @@ namespace gaseous_server.Models
 
                         PlatformFound = true;
 
-                        Logging.LogKey(Logging.LogType.Information, "process.platform_mapping", "platformmapping.platform_id_determined_from_file_extension", null, new[] { PlatformMapping.IGDBId.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmapping_platform_id_determined_from_file_extension, new[] { PlatformMapping.IGDBId.ToString() });
                         break;
                     }
                 }
@@ -542,7 +542,7 @@ namespace gaseous_server.Models
 
                         PlatformFound = true;
 
-                        Logging.LogKey(Logging.LogType.Information, "process.platform_mapping", "platformmapping.platform_id_determined_from_signature_system", null, new[] { PlatformMapping.IGDBId.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmapping_platform_id_determined_from_signature_system, new[] { PlatformMapping.IGDBId.ToString() });
                         break;
                     }
                 }
@@ -550,7 +550,7 @@ namespace gaseous_server.Models
 
             if (PlatformFound == false)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.platform_mapping", "platformmapping.unable_to_determine_platform");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.platformmapping_unable_to_determine_platform);
             }
         }
 

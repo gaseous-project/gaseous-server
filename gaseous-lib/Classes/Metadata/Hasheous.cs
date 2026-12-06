@@ -20,7 +20,7 @@ namespace gaseous_server.Classes.Metadata
             Platform? platform = await Platforms.GetPlatform(Id);
             if (platform == null)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.populate_hasheous_platform_data", "populatehasheousplatformdata.platform_with_id_not_found_in_cache", null, new string[] { Id.ToString() });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.populatehasheousplatformdata_platform_with_id_not_found_in_cache, new string[] { Id.ToString() });
                 return;
             }
 
@@ -62,7 +62,7 @@ namespace gaseous_server.Classes.Metadata
             // loop through the platforms and check if the metadata matches the IGDB platform id
             if (hasheousPlatforms == null || hasheousPlatforms.Count == 0)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.populate_hasheous_platform_data", "populatehasheousplatformdata.no_platforms_found_in_hasheous");
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.populatehasheousplatformdata_no_platforms_found_in_hasheous);
                 return;
             }
 
@@ -77,7 +77,7 @@ namespace gaseous_server.Classes.Metadata
 
             if (hasheousPlatform == null)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.populate_hasheous_platform_data", "populatehasheousplatformdata.no_matching_platform_found_for_id", null, new string[] { Id.ToString() });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.populatehasheousplatformdata_no_matching_platform_found_for_id, new string[] { Id.ToString() });
                 return;
             }
 
@@ -135,7 +135,7 @@ namespace gaseous_server.Classes.Metadata
                 }
                 await storage.StoreCacheValue<Platform>(platform);
             }
-            Logging.LogKey(Logging.LogType.Information, "process.populate_hasheous_platform_data", "populatehasheousplatformdata.platform_data_populated_for_id", null, new string[] { Id.ToString() });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.populatehasheousplatformdata_platform_data_populated_for_id, new string[] { Id.ToString() });
         }
     }
 }

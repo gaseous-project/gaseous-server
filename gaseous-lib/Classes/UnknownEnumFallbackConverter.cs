@@ -40,8 +40,8 @@ namespace gaseous_server.Classes
             }
 
             object unknownValue = GetUnknownValue(enumType);
-            Logging.LogKey(Logging.LogType.Warning, "UnknownEnumFallbackConverter",
-                $"Unknown enum value \"{token}\" for enum \"{enumType.Name}\". Using \"{unknownValue}\".");
+            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.UnknownEnumFallbackConverter_unknown_enum_value,
+                new[] { token?.ToString() ?? "", enumType.Name, unknownValue?.ToString() ?? "" });
             return unknownValue;
         }
 

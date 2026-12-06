@@ -18,7 +18,7 @@ namespace gaseous_server.Classes
             Dictionary<string, object> dbDict = new Dictionary<string, object>();
 
             // remove any entries from the library that have an invalid id
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.removing_invalid_library_entries");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_removing_invalid_library_entries);
             string LibraryWhereClause = "";
             foreach (GameLibrary.LibraryItem library in await GameLibrary.GetLibraries())
             {
@@ -38,20 +38,20 @@ namespace gaseous_server.Classes
             }
 
             // update rom counts
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.updating_rom_counts");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_updating_rom_counts);
             MetadataManagement metadataGame = new MetadataManagement(this);
             metadataGame.UpdateRomCounts();
 
             // check for any metadata maps that have null signature names
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.checking_for_null_signature_names");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_checking_for_null_signature_names);
             await metadataGame.EnsureAllMetadataMapsHaveNameThe();
 
             // run log maintenance
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.running_log_maintenance");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_running_log_maintenance);
             await Logging.RunMaintenance();
 
             // expire image cache
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.expiring_image_cache");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_expiring_image_cache);
             await ImageHandling.ExpireImageCache();
 
             // delete files and directories older than 7 days in PathsToClean
@@ -61,7 +61,7 @@ namespace gaseous_server.Classes
 
             foreach (string PathToClean in PathsToClean)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.removing_files_older_than_days_from_path", null, new string[] { MaxFileAge.ToString(), PathToClean });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_removing_files_older_than_days_from_path, new string[] { MaxFileAge.ToString(), PathToClean });
 
                 // get content
                 // files first
@@ -70,7 +70,7 @@ namespace gaseous_server.Classes
                     FileInfo fileInfo = new FileInfo(filePath);
                     if (fileInfo.LastWriteTimeUtc.AddDays(MaxFileAge) < DateTime.UtcNow)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.maintenance", "maintenance.deleting_file", null, new string[] { filePath });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.maintenance_deleting_file, new string[] { filePath });
                         File.Delete(filePath);
                     }
                 }
@@ -81,7 +81,7 @@ namespace gaseous_server.Classes
                     DirectoryInfo directoryInfo = new DirectoryInfo(dirPath);
                     if (directoryInfo.LastWriteTimeUtc.AddDays(MaxFileAge) < DateTime.UtcNow)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.maintenance", "maintenance.deleting_directory", null, new string[] { directoryInfo.ToString() });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.maintenance_deleting_directory, new string[] { directoryInfo.ToString() });
                         Directory.Delete(dirPath, true);
                     }
                 }
@@ -94,7 +94,7 @@ namespace gaseous_server.Classes
             string sql = "";
             Dictionary<string, object> dbDict = new Dictionary<string, object>();
 
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.optimising_database_tables");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_optimising_database_tables);
             sql = "SHOW FULL TABLES WHERE Table_Type = 'BASE TABLE';";
             DataTable tables = await db.ExecuteCMDAsync(sql);
 
@@ -112,7 +112,7 @@ namespace gaseous_server.Classes
                     {
                         retVal += responseRow.ItemArray[i] + "; ";
                     }
-                    Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.optimise_table_status", null, new string[] { StatusCounter.ToString(), tables.Rows.Count.ToString(), row[0].ToString(), retVal });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_optimise_table_status, new string[] { StatusCounter.ToString(), tables.Rows.Count.ToString(), row[0].ToString(), retVal });
                 }
 
                 StatusCounter += 1;

@@ -34,7 +34,7 @@ namespace gaseous_server.Classes
     /// to console, Windows Event Log, a database table, and disk. Supports contextual
     /// enrichment and log retrieval with filtering.
     /// </summary>
-    public class Logging
+    public partial class Logging
     {
         /// <summary>
         /// When set to true, all logging operations are forced to disk (bypassing DB and Event Log).
@@ -42,22 +42,26 @@ namespace gaseous_server.Classes
         public static bool WriteToDiskOnly { get; set; } = false;
 
         /// <summary>
-        /// Adds a log entry using localisation keys for process and message, translating internally.
-        /// Prefer this overload for new code instead of performing Localisation.Translate at call sites.
+        /// Adds a log entry using a generated message key, deriving the process label from its prefix.
         /// </summary>
         /// <param name="eventType">Severity / classification of the log entry.</param>
-        /// <param name="processKey">Localisation key for the logical process/component (server strings).</param>
-        /// <param name="messageKey">Localisation key for the log message (server strings).</param>
-        /// <param name="processArgs">Optional formatting arguments for process translation.</param>
+        /// <param name="messageKey">Generated server-string key for the log message.</param>
         /// <param name="messageArgs">Optional formatting arguments for message translation.</param>
         /// <param name="exceptionValue">Optional exception to record.</param>
         /// <param name="logToDiskOnly">If true, bypass non-disk sinks.</param>
         /// <param name="additionalData">Optional structured metadata.</param>
-        public static void LogKey(LogType eventType, string processKey, string messageKey, string[]? processArgs = null, string[]? messageArgs = null, Exception? exceptionValue = null, bool logToDiskOnly = false, Dictionary<string, object>? additionalData = null)
+        public static void LogKey(LogType eventType, LogMessage messageKey, string[]? messageArgs = null, Exception? exceptionValue = null, bool logToDiskOnly = false, Dictionary<string, object>? additionalData = null)
         {
-            string resolvedProcess = SafeTranslate(processKey, processArgs);
-            string resolvedMessage = SafeTranslate(messageKey, messageArgs);
+            string localizationKey = GetLogMessageLocalizationKey(messageKey);
+            int processSeparator = localizationKey.IndexOf('.');
+            string resolvedProcess = processSeparator < 0 ? localizationKey : localizationKey[..processSeparator];
+            string resolvedMessage = SafeTranslate(localizationKey, messageArgs);
 
+            QueueLog(eventType, resolvedProcess, resolvedMessage, exceptionValue, logToDiskOnly, additionalData);
+        }
+
+        private static void QueueLog(LogType eventType, string resolvedProcess, string resolvedMessage, Exception? exceptionValue, bool logToDiskOnly, Dictionary<string, object>? additionalData)
+        {
             LogItem logItem = new LogItem
             {
                 EventTime = DateTime.UtcNow,
@@ -68,9 +72,16 @@ namespace gaseous_server.Classes
                 ExceptionValue = Common.ReturnValueIfNull(exceptionValue, "").ToString()
             };
 
+            if (eventType == LogType.Critical || eventType == LogType.Warning)
+            {
+                Task.Run(() => WriteLogAsync(logItem, logToDiskOnly).GetAwaiter().GetResult());
+            }
+            else
+            {
 #pragma warning disable CS0618
-            _ = Task.Run(() => WriteLogAsync(logItem, logToDiskOnly));
+                _ = Task.Run(() => WriteLogAsync(logItem, logToDiskOnly));
 #pragma warning restore CS0618
+            }
         }
 
         /// <summary>

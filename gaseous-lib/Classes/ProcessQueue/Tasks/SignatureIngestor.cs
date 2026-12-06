@@ -19,7 +19,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_signature_ingestor");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_signature_ingestor);
             SignatureIngestors.XML.XMLIngestor tIngest = new SignatureIngestors.XML.XMLIngestor
             {
                 CallingQueueItem = ParentQueueItem
@@ -40,7 +40,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                     parserType != gaseous_signature_parser.parser.SignatureParser.Unknown
                 )
                 {
-                    Logging.LogKey(Logging.LogType.Debug, "process.signature_ingest", "signatureingest.processing_parser_files", null, new[] { parserType.ToString() });
+                    Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.signatureingest_processing_parser_files, new[] { parserType.ToString() });
 
                     string SignaturePath = Path.Combine(Config.LibraryConfiguration.LibrarySignaturesDirectory, parserType.ToString());
                     string SignatureProcessedPath = Path.Combine(Config.LibraryConfiguration.LibrarySignaturesProcessedDirectory, parserType.ToString());

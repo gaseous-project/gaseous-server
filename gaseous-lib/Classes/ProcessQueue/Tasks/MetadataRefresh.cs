@@ -19,7 +19,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_metadata_refresher");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_metadata_refresher);
 
             // clear the sub tasks
             if (ParentQueueItem.SubTasks != null)
@@ -34,7 +34,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             bool forceStart = ParentQueueItem.ForceStartRequested;
             if (forceStart)
             {
-                Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.force_start_requested_for_game_metadata", null, new[] { ParentQueueItem.ItemType.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_force_start_requested_for_game_metadata, new[] { ParentQueueItem.ItemType.ToString() });
             }
 
             // set up metadata refresh subtasks
@@ -60,7 +60,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             /// <inheritdoc/>
             public async Task Execute()
             {
-                Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.refreshing_signature_metadata_for", null, new[] { ParentSubTaskItem.TaskName });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_refreshing_signature_metadata_for, new[] { ParentSubTaskItem.TaskName });
                 MetadataManagement metadataSignatures = new MetadataManagement(ParentSubTaskItem);
                 bool forceStart = (ParentSubTaskItem.ParentObject as QueueProcessor.QueueItem)?.ForceStartRequested ?? false;
                 await metadataSignatures.RefreshSignatures(forceStart);
@@ -84,7 +84,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             /// <inheritdoc/>
             public async Task Execute()
             {
-                Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.refreshing_platform_metadata_for", null, new[] { ParentSubTaskItem.TaskName });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_refreshing_platform_metadata_for, new[] { ParentSubTaskItem.TaskName });
                 MetadataManagement metadataPlatform = new MetadataManagement(ParentSubTaskItem);
                 bool forceStart = (ParentSubTaskItem.ParentObject as QueueProcessor.QueueItem)?.ForceStartRequested ?? false;
                 await metadataPlatform.RefreshPlatforms(forceStart);
@@ -108,7 +108,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             /// <inheritdoc/>
             public async Task Execute()
             {
-                Logging.LogKey(Logging.LogType.Information, "process.metadata_refresh", "metadatarefresh.refreshing_game_metadata_for", null, new[] { ParentSubTaskItem.TaskName });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_refreshing_game_metadata_for, new[] { ParentSubTaskItem.TaskName });
                 MetadataManagement metadataGame = new MetadataManagement(ParentSubTaskItem);
                 metadataGame.UpdateRomCounts();
                 bool forceStart = (ParentSubTaskItem.ParentObject as QueueProcessor.QueueItem)?.ForceStartRequested ?? false;

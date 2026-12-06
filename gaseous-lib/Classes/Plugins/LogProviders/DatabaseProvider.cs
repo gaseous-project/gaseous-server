@@ -197,7 +197,7 @@ namespace gaseous_server.Classes.Plugins.LogProviders
             // delete old logs
             Database db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionString);
 
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.removing_old_logs", null, new string[] { Config.LoggingConfiguration.LogRetention.ToString() });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_removing_old_logs, new string[] { Config.LoggingConfiguration.LogRetention.ToString() });
             long deletedCount = 1;
             long deletedEventCount = 0;
             long maxLoops = 10000;
@@ -212,17 +212,17 @@ namespace gaseous_server.Classes.Plugins.LogProviders
                 deletedCount = (long)deletedCountTable.Rows[0][0];
                 deletedEventCount += deletedCount;
 
-                Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.deleted_log_entries", null, new string[] { deletedCount.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_deleted_log_entries, new string[] { deletedCount.ToString() });
 
                 // check if we've hit the limit
                 maxLoops -= 1;
                 if (maxLoops <= 0)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.maintenance", "maintenance.hit_maximum_number_of_loops_deleting_logs_stopping");
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.maintenance_hit_maximum_number_of_loops_deleting_logs_stopping);
                     break;
                 }
             }
-            Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.deleted_total_log_entries", null, new string[] { deletedEventCount.ToString() });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_deleted_total_log_entries, new string[] { deletedEventCount.ToString() });
 
             return true;
         }

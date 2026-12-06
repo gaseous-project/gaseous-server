@@ -183,11 +183,11 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                     {
                         if (ex.Message.Contains("404"))
                         {
-                            Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.no_signature_found_in_hasheous");
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_no_signature_found_in_hasheous);
                         }
                         else if (ex.Message.Contains("403"))
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.hasheous_api_key_invalid_or_expired_using_cached_signature");
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_hasheous_api_key_invalid_or_expired_using_cached_signature);
                         }
                         else
                         {
@@ -199,7 +199,7 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                             // }
                             // else
                             // {
-                            Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.error_retrieving_signature_from_hasheous", null, null, ex);
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_error_retrieving_signature_from_hasheous, null, ex);
                             // }
                         }
                     }
@@ -333,24 +333,24 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                         {
                             if (ex.Message.Contains("404 (Not Found)"))
                             {
-                                Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.no_signature_found_in_hasheous");
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_no_signature_found_in_hasheous);
                             }
                             else
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.error_retrieving_signature_from_hasheous", null, null, ex);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_error_retrieving_signature_from_hasheous, null, ex);
                                 throw;
                             }
                         }
                         else
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.error_retrieving_signature_from_hasheous", null, null, ex);
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_error_retrieving_signature_from_hasheous, null, ex);
                             throw;
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.error_retrieving_signature_from_hasheous", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_error_retrieving_signature_from_hasheous, null, ex);
                 }
             }
 

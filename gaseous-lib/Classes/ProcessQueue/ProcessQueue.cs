@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.Design.Serialization;
 using System.Data;
 using System.Text.Json.Serialization;
@@ -190,13 +190,13 @@ namespace gaseous_server.ProcessQueue
                                         var response = client.PostAsync($"{reportingServerUrl}/api/v1.1/BackgroundTasks/{_CorrelationId}/SubTask/", content).Result;
                                         if (!response.IsSuccessStatusCode)
                                         {
-                                            Logging.LogKey(Logging.LogType.Warning, "process.queue_item", "queue.failed_to_report_subtask_status", null, new[] { TaskName, TaskType.ToString(), correlationId.ToString(), reportingServerUrl }, null);
+                                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.queue_failed_to_report_subtask_status, new[] { TaskName, TaskType.ToString(), correlationId.ToString(), reportingServerUrl }, null);
                                         }
                                     }
                                 }
                                 catch (Exception ex)
                                 {
-                                    Logging.LogKey(Logging.LogType.Warning, "process.queue_item", "queue.error_reporting_subtask_status", null, new[] { TaskName, TaskType.ToString(), correlationId.ToString(), reportingServerUrl }, exceptionValue: ex);
+                                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.queue_error_reporting_subtask_status, new[] { TaskName, TaskType.ToString(), correlationId.ToString(), reportingServerUrl }, exceptionValue: ex);
                                 }
                             }
                         }
@@ -204,9 +204,7 @@ namespace gaseous_server.ProcessQueue
 
                     Logging.LogKey(
                     Logging.LogType.Information,
-                    "process.queue_item",
-                    "queue.added_subtask",
-                    null,
+Logging.LogMessage.queue_added_subtask,
                     new[] { TaskName, TaskType.ToString(), correlationId.ToString() },
                     null,
                     false,
@@ -411,7 +409,7 @@ namespace gaseous_server.ProcessQueue
                             switch (_TaskType)
                             {
                                 case QueueItemSubTasks.DatabaseMigration_1031:
-                                    Logging.LogKey(Logging.LogType.Information, "process.database", "database.running_migration_for", null, new[] { _TaskName, "1031" });
+                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_running_migration_for, new[] { _TaskName, "1031" });
                                     await DatabaseMigration.RunMigration1031();
                                     break;
                             }
@@ -445,13 +443,13 @@ namespace gaseous_server.ProcessQueue
                                                 var response = client.DeleteAsync($"{reportingServerUrl}/api/v1.1/BackgroundTasks/{ParentCorrelationId}/SubTask/?SubTaskId={_CorrelationId}").Result;
                                                 if (!response.IsSuccessStatusCode)
                                                 {
-                                                    Logging.LogKey(Logging.LogType.Warning, "process.queue_item", "queue.failed_to_report_subtask_removal", null, new[] { TaskName, TaskType.ToString(), _CorrelationId.ToString(), reportingServerUrl }, null);
+                                                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.queue_failed_to_report_subtask_removal, new[] { TaskName, TaskType.ToString(), _CorrelationId.ToString(), reportingServerUrl }, null);
                                                 }
                                             }
                                         }
                                         catch (Exception ex)
                                         {
-                                            Logging.LogKey(Logging.LogType.Warning, "process.queue_item", "queue.error_reporting_subtask_removal", null, new[] { TaskName, TaskType.ToString(), _CorrelationId.ToString(), reportingServerUrl }, exceptionValue: ex);
+                                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.queue_error_reporting_subtask_removal, new[] { TaskName, TaskType.ToString(), _CorrelationId.ToString(), reportingServerUrl }, exceptionValue: ex);
                                         }
                                     }
                                 }
@@ -698,7 +696,7 @@ namespace gaseous_server.ProcessQueue
                         CallContext.SetData("CallingUser", "System");
 
                         // log the start
-                        Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.executing_item_with_correlation_id", null, new[] { _ItemType.ToString(), _CorrelationId });
+                        Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_executing_item_with_correlation_id, new[] { _ItemType.ToString(), _CorrelationId });
 
                         DateTime startTime = DateTime.UtcNow;
 
@@ -763,7 +761,7 @@ namespace gaseous_server.ProcessQueue
                             }
                             catch (Exception ex)
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.timered_event", "timered_event.error_occurred", null, null, ex);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, ex);
                                 _LastResult = "";
                                 _LastError = ex.ToString();
                             }
@@ -783,7 +781,7 @@ namespace gaseous_server.ProcessQueue
                         _LastFinishTime = DateTime.UtcNow;
                         _LastRunDuration = Math.Round((DateTime.UtcNow - _LastRunTime).TotalSeconds, 2);
 
-                        Logging.LogKey(Logging.LogType.Information, "process.timered_event", "timered_event.total_run_time", null, new[] { _ItemType.ToString(), _LastRunDuration.ToString() });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.timered_event_total_run_time, new[] { _ItemType.ToString(), _LastRunDuration.ToString() });
                     }
                 }
             }
@@ -862,7 +860,7 @@ namespace gaseous_server.ProcessQueue
                             }
                             catch (Exception ex)
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.queue_item", "queue.error_executing_subtask", null, new[] { nextTask.TaskName, nextTask.TaskType.ToString(), nextTask.CorrelationId.ToString() }, exceptionValue: ex);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.queue_error_executing_subtask, new[] { nextTask.TaskName, nextTask.TaskType.ToString(), nextTask.CorrelationId.ToString() }, exceptionValue: ex);
                                 nextTask.State = QueueItemState.Stopped;
                                 nextTask.CurrentState = "Error executing subtask: " + ex.Message;
                                 nextTask.CurrentStateProgress = "";

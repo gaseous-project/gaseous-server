@@ -54,25 +54,25 @@ namespace gaseous_server.Controllers
                         NormalizedEmail = model.Email.ToUpper(),
                         SecurityProfile = new SecurityProfileViewModel()
                     };
-                    Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.creating_new_account", null, new string[] { model.Email });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_creating_new_account, new string[] { model.Email });
                     var result = await _userManager.CreateAsync(user, model.Password);
                     if (result.Succeeded)
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.creation_successful", null, new string[] { model.Email });
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.adding_player_role", null, new string[] { model.Email });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_creation_successful, new string[] { model.Email });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_adding_player_role, new string[] { model.Email });
                         await _userManager.AddToRoleAsync(user, "Player");
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.adding_gamer_role", null, new string[] { model.Email });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_adding_gamer_role, new string[] { model.Email });
                         await _userManager.AddToRoleAsync(user, "Gamer");
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.adding_admin_role", null, new string[] { model.Email });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_adding_admin_role, new string[] { model.Email });
                         await _userManager.AddToRoleAsync(user, "Admin");
 
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.signing_in_as", null, new string[] { model.Email });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_signing_in_as, new string[] { model.Email });
                         await _signInManager.SignInAsync(user, isPersistent: true);
 
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.setting_first_run_state_to", null, new string[] { "1" });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_setting_first_run_state_to, new string[] { "1" });
                         Config.SetSetting<string>("FirstRunStatus", "1");
 
-                        Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.migrating_existing_collections");
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_migrating_existing_collections);
                         Database db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionString);
                         string sql = "UPDATE RomCollections SET OwnedBy=@userid WHERE OwnedBy IS NULL;";
                         Dictionary<string, object> dbDict = new Dictionary<string, object>
@@ -109,15 +109,15 @@ namespace gaseous_server.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.setting_up_datasources");
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_setting_up_datasources);
 
                     SystemController sys = new SystemController();
                     sys.SetSystemSettings(model);
 
-                    Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.setting_first_run_state_to", null, new string[] { "1" });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_setting_first_run_state_to, new string[] { "1" });
                     Config.SetSetting<string>("FirstRunStatus", "2");
 
-                    Logging.LogKey(Logging.LogType.Information, "process.first_run", "firstrun.setting_up_datasources_complete_starting_metadata_refresh");
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.firstrun_setting_up_datasources_complete_starting_metadata_refresh);
                     ProcessQueue.QueueProcessor.QueueItem metadataRefresh = ProcessQueue.QueueProcessor.QueueItems.Find(x => x.ItemType == ProcessQueue.QueueItemType.MetadataRefresh);
                     if (metadataRefresh != null)
                     {

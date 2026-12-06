@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -202,7 +202,7 @@ ORDER BY Platform.`Name`; ";
                         if (taskItem.UserManageable == true)
                         {
                             // update task enabled
-                            Logging.LogKey(Logging.LogType.Information, "process.update_background_task", "updatebackgroundtask.updating_task_enabled_value", new string[] { TaskConfiguration.Task, TaskConfiguration.Enabled.ToString() });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_enabled_value, new string[] { TaskConfiguration.Task, TaskConfiguration.Enabled.ToString() });
 
                             Config.SetSetting<string>("Enabled_" + TaskConfiguration.Task, TaskConfiguration.Enabled.ToString());
 
@@ -218,7 +218,7 @@ ORDER BY Platform.`Name`; ";
                             // update task interval
                             if (TaskConfiguration.Interval >= taskItem.MinimumAllowedInterval)
                             {
-                                Logging.LogKey(Logging.LogType.Information, "process.update_background_task", "updatebackgroundtask.updating_task_new_interval", new string[] { TaskConfiguration.Task, TaskConfiguration.Interval.ToString() });
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_new_interval, new string[] { TaskConfiguration.Task, TaskConfiguration.Interval.ToString() });
 
                                 Config.SetSetting<string>("Interval_" + TaskConfiguration.Task, TaskConfiguration.Interval.ToString());
 
@@ -233,13 +233,13 @@ ORDER BY Platform.`Name`; ";
                             }
                             else
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.update_background_task", "updatebackgroundtask.interval_below_minimum_skipping", new string[] { TaskConfiguration.Interval.ToString(), TaskConfiguration.Task, taskItem.MinimumAllowedInterval.ToString() });
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.updatebackgroundtask_interval_below_minimum_skipping, new string[] { TaskConfiguration.Interval.ToString(), TaskConfiguration.Task, taskItem.MinimumAllowedInterval.ToString() });
                             }
 
                             // update max concurrent subtasks
                             if (TaskConfiguration.MaxConcurrentSubTasks >= taskItem.MinimumAllowedMaxConcurrentSubTasks)
                             {
-                                Logging.LogKey(Logging.LogType.Information, "process.update_background_task", "updatebackgroundtask.updating_task_new_max_concurrent_subtasks", new string[] { TaskConfiguration.Task, TaskConfiguration.MaxConcurrentSubTasks.ToString() });
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_new_max_concurrent_subtasks, new string[] { TaskConfiguration.Task, TaskConfiguration.MaxConcurrentSubTasks.ToString() });
 
                                 Config.SetSetting<string>("MaxConcurrentSubTasks_" + TaskConfiguration.Task, TaskConfiguration.MaxConcurrentSubTasks.ToString());
 
@@ -254,11 +254,11 @@ ORDER BY Platform.`Name`; ";
                             }
                             else
                             {
-                                Logging.LogKey(Logging.LogType.Warning, "process.update_background_task", "updatebackgroundtask.max_concurrent_subtasks_below_minimum_skipping", new string[] { TaskConfiguration.MaxConcurrentSubTasks.ToString(), TaskConfiguration.Task, taskItem.MinimumAllowedMaxConcurrentSubTasks.ToString() });
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.updatebackgroundtask_max_concurrent_subtasks_below_minimum_skipping, new string[] { TaskConfiguration.MaxConcurrentSubTasks.ToString(), TaskConfiguration.Task, taskItem.MinimumAllowedMaxConcurrentSubTasks.ToString() });
                             }
 
                             // update task weekdays
-                            Logging.LogKey(Logging.LogType.Information, "process.update_background_task", "updatebackgroundtask.updating_task_new_weekdays", new string[] { TaskConfiguration.Task, String.Join(", ", TaskConfiguration.AllowedDays) });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_new_weekdays, new string[] { TaskConfiguration.Task, String.Join(", ", TaskConfiguration.AllowedDays) });
 
                             Config.SetSetting<string>("AllowedDays_" + TaskConfiguration.Task, Newtonsoft.Json.JsonConvert.SerializeObject(TaskConfiguration.AllowedDays));
 
@@ -272,7 +272,7 @@ ORDER BY Platform.`Name`; ";
                             }
 
                             // update task hours
-                            Logging.LogKey(Logging.LogType.Information, "process.update_background_task", "updatebackgroundtask.updating_task_new_hours", new string[] { TaskConfiguration.Task, TaskConfiguration.AllowedStartHours.ToString(), TaskConfiguration.AllowedStartMinutes.ToString("00"), TaskConfiguration.AllowedEndHours.ToString(), TaskConfiguration.AllowedEndMinutes.ToString("00") });
+                            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_new_hours, new string[] { TaskConfiguration.Task, TaskConfiguration.AllowedStartHours.ToString(), TaskConfiguration.AllowedStartMinutes.ToString("00"), TaskConfiguration.AllowedEndHours.ToString(), TaskConfiguration.AllowedEndMinutes.ToString("00") });
 
                             Config.SetSetting<string>("AllowedStartHours_" + TaskConfiguration.Task, TaskConfiguration.AllowedStartHours.ToString());
                             Config.SetSetting<string>("AllowedStartMinutes_" + TaskConfiguration.Task, TaskConfiguration.AllowedStartMinutes.ToString());
@@ -294,13 +294,13 @@ ORDER BY Platform.`Name`; ";
                         }
                         else
                         {
-                            Logging.LogKey(Logging.LogType.Warning, "process.update_background_task", "updatebackgroundtask.unable_to_update_non_user_manageable", new string[] { TaskConfiguration.Task });
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.updatebackgroundtask_unable_to_update_non_user_manageable, new string[] { TaskConfiguration.Task });
                         }
                     }
                     catch
                     {
                         // task name not defined
-                        Logging.LogKey(Logging.LogType.Warning, "process.update_background_task", "updatebackgroundtask.task_not_user_definable_skipping", new string[] { TaskConfiguration.Task });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.updatebackgroundtask_task_not_user_definable_skipping, new string[] { TaskConfiguration.Task });
                     }
                 }
             }
@@ -470,18 +470,18 @@ ORDER BY Platform.`Name`; ";
                             break;
 
                         default:
-                            Logging.LogKey(Logging.LogType.Warning, "process.system_setting", "systemsetting.unknown_system_setting", null, new string[] { kvp.Key });
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.systemsetting_unknown_system_setting, new string[] { kvp.Key });
                             return BadRequest("Unknown system setting: " + kvp.Key);
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.system_setting", "systemsetting.error_setting_system_setting", null, new string[] { kvp.Key, ex.Message });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.systemsetting_error_setting_system_setting, new string[] { kvp.Key, ex.Message });
                     return BadRequest("Error setting system setting: " + ex.Message);
                 }
 
                 // Update the configuration file
-                Logging.LogKey(Logging.LogType.Information, "process.system_setting", "systemsetting.updating_system_setting", null, new string[] { kvp.Value?.ToString() ?? "" });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.systemsetting_updating_system_setting, new string[] { kvp.Value?.ToString() ?? "" });
                 Config.UpdateConfig();
             }
 

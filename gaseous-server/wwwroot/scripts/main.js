@@ -1125,6 +1125,19 @@ async function BuildLaunchLink(engine, core, platformId, gameId, romId, isMediaG
 
     let returnLink = '/index.html';
 
+    let returnToPage = getQueryString('returnto', 'string');
+
+    if (returnToPage) {
+        returnToPage = decodeURIComponent(returnToPage);
+        if (!isSafeSameOrigin(returnToPage)) {
+            console.log("Return to page is not safe same-origin.");
+            returnToPage = null;
+        }
+    }
+    if (!returnToPage) {
+        returnToPage = window.location.href;
+    }
+
     // check if engine is valid
     let validEngines = ['EmulatorJS'];
     if (!validEngines.includes(engine)) {
@@ -1226,8 +1239,9 @@ async function BuildLaunchLink(engine, core, platformId, gameId, romId, isMediaG
                 launchLink = launchLink.replace('<ISMEDIAGROUP>', 0);
                 launchLink = launchLink.replace('<FILENAME>', '/api/v1.1/Games/' + encodeURI(gameId) + '/roms/' + encodeURI(romId) + '/' + encodeURI(filename));
             }
+            launchLink = launchLink + '&returnto=' + encodeURIComponent(returnToPage);
 
-            console.log('Validated link: ' + launchLink);
+            // console.log('Validated link: ' + launchLink);
 
             returnLink = launchLink;
 
@@ -1271,6 +1285,8 @@ async function BuildGameLaunchLink(gamePlatformObject) {
     let launchLink = '/index.html?page=emulator&engine=<ENGINE>&core=<CORE>&platformid=<PLATFORMID>&gameid=<GAMEID>&romid=<ROMID>&mediagroup=<ISMEDIAGROUP>&rompath=<FILENAME>';
 
     let isValid = true;
+
+    let returnToPage = window.location.href;
 
     // set variables
     let engine = gamePlatformObject.emulatorConfiguration.emulatorType;
@@ -1393,6 +1409,7 @@ async function BuildGameLaunchLink(gamePlatformObject) {
             launchLink = launchLink.replace('<ISMEDIAGROUP>', 0);
             launchLink = launchLink.replace('<FILENAME>', '/api/v1.1/Games/' + encodeURI(gameId) + '/roms/' + encodeURI(romId) + '/' + encodeURI(filename));
         }
+        launchLink = launchLink + '&returnto=' + encodeURIComponent(returnToPage);
 
         // console.log('Validated link: ' + launchLink);
 
@@ -1400,4 +1417,22 @@ async function BuildGameLaunchLink(gamePlatformObject) {
     }
 
     return returnLink;
+}
+
+function isSafeSameOrigin(returnToPage) {
+    if (!returnToPage) return false;
+
+    try {
+        // Parse relative to the current origin
+        const parsedUrl = new URL(returnToPage, window.location.origin);
+
+        // Ensure the protocol is http/https and the origin matches
+        return (
+            (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+            parsedUrl.origin === window.location.origin
+        );
+    } catch (e) {
+        // Invalid URL format
+        return false;
+    }
 }

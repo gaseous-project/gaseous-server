@@ -549,13 +549,13 @@ namespace gaseous_server.Classes
                     response.ErrorMessage = ex.Message;
                     response.ErrorType = ex.GetType().FullName;
                     response.ErrorStackTrace = ex.StackTrace;
-                    Logging.LogKey(Logging.LogType.Warning, "HTTPComms", $"Request canceled by caller on attempt {attempts + 1} for {method} {url}.", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.HTTPComms_request_cancelled_by_caller, new[] { (attempts + 1).ToString(), method.ToString(), url.ToString() }, ex);
                     throw;
                 }
                 catch (OperationCanceledException ex) when (timeoutCts.IsCancellationRequested)
                 {
                     string timeoutMessage = $"Request timed out after {requestTimeout.TotalSeconds:0.#} seconds.";
-                    Logging.LogKey(Logging.LogType.Warning, "HTTPComms", $"{timeoutMessage} Attempt {attempts + 1} for {method} {url}.", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.HTTPComms_request_timed_out, new[] { timeoutMessage, (attempts + 1).ToString(), method.ToString(), url.ToString() }, ex);
                     response.ErrorMessage = timeoutMessage;
                     response.ErrorType = typeof(TimeoutException).FullName;
                     response.ErrorStackTrace = ex.StackTrace;
@@ -571,7 +571,7 @@ namespace gaseous_server.Classes
                 catch (Exception ex)
                 {
                     // On exception, record error and retry with exponential backoff
-                    Logging.LogKey(Logging.LogType.Warning, "HTTPComms", $"Exception on attempt {attempts + 1} for {method} {url}: {ex.Message}", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.HTTPComms_request_attempt_failed, new[] { (attempts + 1).ToString(), method.ToString(), url.ToString(), ex.Message }, ex);
                     response.ErrorMessage = ex.Message;
                     response.ErrorType = ex.GetType().FullName;
                     response.ErrorStackTrace = ex.StackTrace;
@@ -702,7 +702,7 @@ namespace gaseous_server.Classes
                                 }
                             }
                             // Log and skip unknown enum value, return default
-                            Logging.LogKey(Logging.LogType.Warning, "CaseInsensitiveEnumConverter", $"Unknown enum value \"{stringValue}\" for enum \"{typeToConvert}\". Skipping and using default value.", null, null);
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.CaseInsensitiveEnumConverter_unknown_enum_value, new[] { stringValue ?? "", typeToConvert.ToString() });
                             return default;
 
                         case System.Text.Json.JsonTokenType.Number:
@@ -711,10 +711,10 @@ namespace gaseous_server.Classes
                                 return (T)Enum.ToObject(typeToConvert, intValue);
                             }
                             // Log and skip unknown numeric value
-                            Logging.LogKey(Logging.LogType.Warning, "CaseInsensitiveEnumConverter", $"Unknown numeric enum value {intValue} for enum \"{typeToConvert}\". Skipping and using default value.", null, null);
+                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.CaseInsensitiveEnumConverter_unknown_numeric_enum_value, new[] { intValue.ToString(), typeToConvert.ToString() });
                             return default;
                     }
-                    Logging.LogKey(Logging.LogType.Warning, "CaseInsensitiveEnumConverter", $"Unexpected token {reader.TokenType} when parsing enum \"{typeToConvert}\". Using default value.", null, null);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.CaseInsensitiveEnumConverter_unexpected_token, new[] { reader.TokenType.ToString(), typeToConvert.ToString() });
                     return default;
                 }
 
@@ -737,7 +737,7 @@ namespace gaseous_server.Classes
                         }
                     }
                     // Log and skip unknown enum value, return default
-                    Logging.LogKey(Logging.LogType.Warning, "CaseInsensitiveEnumConverter", $"Unknown enum value \"{stringValue}\" for enum \"{typeToConvert}\" as property name. Skipping and using default value.", null, null);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.CaseInsensitiveEnumConverter_unknown_enum_property_value, new[] { stringValue ?? "", typeToConvert.ToString() });
                     return default;
                 }
 
@@ -792,7 +792,7 @@ namespace gaseous_server.Classes
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "FlexibleNumberConverter", $"Failed to convert value to {typeToConvert.Name}: {ex.Message}", null, null);
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.FlexibleNumberConverter_conversion_failed, new[] { typeToConvert.Name, ex.Message });
                     }
                     return default;
                 }
