@@ -32,6 +32,7 @@ RUN cp -r gaseous-server/wwwroot/emulators/EmulatorJS out/wwwroot/emulators/
 #FROM mcr.microsoft.com/dotnet/aspnet:10.0
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
 ENV INDOCKER=1
+ENV GASEOUS_CONFIG_PATH=/home/gaseous/.gaseous-server
 WORKDIR /App
 
 # variables

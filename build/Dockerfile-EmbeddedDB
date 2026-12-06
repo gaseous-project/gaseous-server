@@ -28,6 +28,7 @@ RUN apt-get update && apt upgrade -y
 # Build runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 ENV INDOCKER=1
+ENV GASEOUS_CONFIG_PATH=/home/gaseous/.gaseous-server
 WORKDIR /App
 COPY --from=build-env /App/out .
 
