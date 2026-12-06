@@ -23,6 +23,8 @@ This is the server for the Gaseous system. It offers ROM and title management, a
 # Installation
 See https://github.com/gaseous-project/gaseous-server/wiki/Installation for installation instructions.
 
+Docker images default to `/home/gaseous/.gaseous-server` for configuration and data. Set `GASEOUS_CONFIG_PATH` to override it, and ensure the chosen directory is mounted and writable by the `gaseous` user.
+
 # Adding Content
 1. (Optional) Import signatures: see https://github.com/gaseous-project/gaseous-server/wiki/Signatures
 2. Add ROMs: see https://github.com/gaseous-project/gaseous-server/wiki/Adding-ROMs
