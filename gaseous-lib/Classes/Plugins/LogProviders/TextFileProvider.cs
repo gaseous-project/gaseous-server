@@ -124,7 +124,7 @@ namespace gaseous_server.Classes.Plugins.LogProviders
 
             var logOutput = Newtonsoft.Json.JsonConvert.SerializeObject(logItem, jsonSettings);
 
-            await _writeLock.WaitAsync().ConfigureAwait(false);
+            await _writeLock.WaitAsync(CancellationToken.None).ConfigureAwait(false);
             try
             {
                 EnsureWriterInitialized();
