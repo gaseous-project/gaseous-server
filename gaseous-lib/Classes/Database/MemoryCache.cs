@@ -172,12 +172,12 @@ namespace gaseous_server.Classes
                 {
                     _lastStatsLogTick = now;
                     var stats = GetStats();
-                    Logging.LogKey(Logging.LogType.Information, "process.cache", "cache.stats", null, new[] { stats.ItemCount.ToString(), (stats.MaxSize == 0 ? "inf" : stats.MaxSize.ToString()), stats.Hits.ToString(), stats.Misses.ToString(), stats.HitRate.ToString("P2"), stats.Evictions.ToString(), stats.ExpirationEvictions.ToString(), stats.SizeEvictions.ToString(), stats.Requests.ToString() });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.cache_stats, new[] { stats.ItemCount.ToString(), (stats.MaxSize == 0 ? "inf" : stats.MaxSize.ToString()), stats.Hits.ToString(), stats.Misses.ToString(), stats.HitRate.ToString("P2"), stats.Evictions.ToString(), stats.ExpirationEvictions.ToString(), stats.SizeEvictions.ToString(), stats.Requests.ToString() });
                 }
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Debug, "process.cache", "cache.error_logging_cache_statistics", null, null, ex);
+                Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.cache_error_logging_cache_statistics, null, ex);
             }
         }
 
@@ -285,7 +285,7 @@ namespace gaseous_server.Classes
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Debug, "process.cache", "cache.error_setting_cache_object", null, null, ex);
+                Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.cache_error_setting_cache_object, null, ex);
                 ClearCache();
             }
         }
@@ -381,7 +381,7 @@ namespace gaseous_server.Classes
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Debug, "process.cache", "cache.error_clearing_expired_cache", null, null, ex);
+                Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.cache_error_clearing_expired_cache, null, ex);
             }
         }
 

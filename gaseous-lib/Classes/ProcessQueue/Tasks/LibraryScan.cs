@@ -19,7 +19,7 @@ namespace gaseous_server.ProcessQueue.Plugins
         /// <inheritdoc/>
         public async Task Execute()
         {
-            Logging.LogKey(Logging.LogType.Debug, "process.timered_event", "timered_event.starting_library_scanners");
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.timered_event_starting_library_scanners);
 
             // get all libraries
             if (ParentQueueItem.SubTasks == null || ParentQueueItem.SubTasks.Count == 0)
@@ -34,7 +34,7 @@ namespace gaseous_server.ProcessQueue.Plugins
                         library.Name,
                         library,
                         true);
-                    Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.queuing_library_for_scanning_with_correlation_id", null, new[] { library.Name, childCorrelationId.ToString() });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_queuing_library_for_scanning_with_correlation_id, new[] { library.Name, childCorrelationId.ToString() });
                 }
             }
         }
@@ -58,7 +58,7 @@ namespace gaseous_server.ProcessQueue.Plugins
             {
                 ParentSubTaskItem.AllowConcurrentExecution = true;
                 CallContext.SetData("CallingProcess", ParentSubTaskItem.TaskName + " - " + ((GameLibrary.LibraryItem)ParentSubTaskItem.Settings).Name);
-                Logging.LogKey(Logging.LogType.Information, "process.library_scan", "libraryscan.scanning_library", null, new[] { ParentSubTaskItem.TaskName });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.libraryscan_scanning_library, new[] { ParentSubTaskItem.TaskName });
                 ImportGame importLibraryScan = new ImportGame(ParentSubTaskItem);
                 await importLibraryScan.LibrarySpecificScan((GameLibrary.LibraryItem)ParentSubTaskItem.Settings);
             }

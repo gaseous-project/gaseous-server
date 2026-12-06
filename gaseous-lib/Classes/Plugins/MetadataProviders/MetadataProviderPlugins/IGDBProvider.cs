@@ -507,7 +507,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.IGDBProvider
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "IGDBProvider", $"Error retrieving {typeName} with id {id} from IGDB: {ex.Message}");
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.IGDBProvider_retrieve_failed, new[] { typeName, id.ToString(), ex.Message }, ex);
                 }
 
                 if (cacheStatus == Storage.CacheStatus.Expired)

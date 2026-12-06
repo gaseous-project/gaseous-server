@@ -45,12 +45,12 @@ namespace gaseous_server.Classes
                     }
                     else
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.unable_to_add_rom_platform_different", null, new string[] { RomId.ToString() });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_unable_to_add_rom_platform_different, new string[] { RomId.ToString() });
                     }
                 }
                 catch (Roms.InvalidRomId irid)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.unable_to_add_rom_does_not_exist", null, new string[] { RomId.ToString() }, irid);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_unable_to_add_rom_does_not_exist, new string[] { RomId.ToString() }, irid);
                 }
             }
 
@@ -164,12 +164,12 @@ namespace gaseous_server.Classes
                     }
                     else
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.unable_to_add_rom_platform_different", null, new string[] { RomId.ToString() });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_unable_to_add_rom_platform_different, new string[] { RomId.ToString() });
                     }
                 }
                 catch (Roms.InvalidRomId irid)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.unable_to_add_rom_does_not_exist", null, new string[] { RomId.ToString() }, irid);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_unable_to_add_rom_does_not_exist, new string[] { RomId.ToString() }, irid);
                 }
             }
 
@@ -268,7 +268,7 @@ namespace gaseous_server.Classes
                 }
                 catch (Exception ex)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.rom_group", "romgroup.unable_to_load_rom_data", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.romgroup_unable_to_load_rom_data, null, ex);
                 }
             }
 
@@ -309,7 +309,7 @@ namespace gaseous_server.Classes
                 Platform PlatformObject = await Platforms.GetPlatform(mediaGroupItem.PlatformId);
                 PlatformMapping.PlatformMapItem platformMapItem = await PlatformMapping.GetPlatformMap(mediaGroupItem.PlatformId);
 
-                Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.beginning_build_of_media_group_for_platform", null, new string[] { GameObject.Name ?? "", PlatformObject.Name ?? "" });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_beginning_build_of_media_group_for_platform, new string[] { GameObject.Name ?? "", PlatformObject.Name ?? "" });
 
                 // set starting
                 string sql = "UPDATE RomMediaGroup SET Status=@bs WHERE Id=@id";
@@ -326,7 +326,7 @@ namespace gaseous_server.Classes
                     // clean up if needed
                     if (File.Exists(ZipFilePath))
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.deleting_existing_build_of_media_group_for_platform", null, new string[] { GameObject.Name ?? "", PlatformObject.Name ?? "" });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_deleting_existing_build_of_media_group_for_platform, new string[] { GameObject.Name ?? "", PlatformObject.Name ?? "" });
                         File.Delete(ZipFilePath);
                     }
 
@@ -348,7 +348,7 @@ namespace gaseous_server.Classes
                             string romExt = Path.GetExtension(rom.Path);
                             if (new string[] { ".zip", ".rar", ".7z" }.Contains(romExt))
                             {
-                                Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.decompressing_rom", null, new string[] { rom.Name });
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_decompressing_rom, new string[] { rom.Name });
 
                                 // is compressed
                                 switch (romExt)
@@ -360,7 +360,7 @@ namespace gaseous_server.Classes
                                             {
                                                 foreach (var entry in archive.Entries.Where(entry => !entry.IsDirectory))
                                                 {
-                                                    Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.extracting_file", null, new string[] { entry.Key });
+                                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_extracting_file, new string[] { entry.Key });
                                                     if (fileNameFound == false)
                                                     {
                                                         //check if extension is in valid extensions
@@ -377,7 +377,7 @@ namespace gaseous_server.Classes
                                         }
                                         catch (Exception zipEx)
                                         {
-                                            Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.unzip_error", null, null, zipEx);
+                                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_unzip_error, null, zipEx);
                                             throw;
                                         }
                                         break;
@@ -389,7 +389,7 @@ namespace gaseous_server.Classes
                                             {
                                                 foreach (var entry in archive.Entries.Where(entry => !entry.IsDirectory))
                                                 {
-                                                    Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.extracting_file", null, new string[] { entry.Key });
+                                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_extracting_file, new string[] { entry.Key });
                                                     if (fileNameFound == false)
                                                     {
                                                         //check if extension is in valid extensions
@@ -406,7 +406,7 @@ namespace gaseous_server.Classes
                                         }
                                         catch (Exception zipEx)
                                         {
-                                            Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.unrar_error", null, null, zipEx);
+                                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_unrar_error, null, zipEx);
                                             throw;
                                         }
                                         break;
@@ -418,7 +418,7 @@ namespace gaseous_server.Classes
                                             {
                                                 foreach (var entry in archive.Entries.Where(entry => !entry.IsDirectory))
                                                 {
-                                                    Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.extracting_file", null, new string[] { entry.Key });
+                                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_extracting_file, new string[] { entry.Key });
                                                     if (fileNameFound == false)
                                                     {
                                                         //check if extension is in valid extensions
@@ -435,7 +435,7 @@ namespace gaseous_server.Classes
                                         }
                                         catch (Exception zipEx)
                                         {
-                                            Logging.LogKey(Logging.LogType.Warning, "process.media_group", "mediagroup.sevenzip_error", null, null, zipEx);
+                                            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.mediagroup_sevenzip_error, null, zipEx);
                                             throw;
                                         }
                                         break;
@@ -445,7 +445,7 @@ namespace gaseous_server.Classes
                             else
                             {
                                 // is uncompressed
-                                Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.copying_rom", null, new string[] { rom.Name });
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_copying_rom, new string[] { rom.Name });
                                 File.Copy(rom.Path, Path.Combine(ZipFileTempPath, Path.GetFileName(rom.Path)));
                             }
 
@@ -503,7 +503,7 @@ namespace gaseous_server.Classes
                     await File.WriteAllTextAsync(Path.Combine(ZipFileTempPath, GameObject.Name + ".m3u"), String.Join(Environment.NewLine, M3UFileContents));
 
                     // compress to zip
-                    Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.compressing_media_group");
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_compressing_media_group);
                     if (!Directory.Exists(Config.LibraryConfiguration.LibraryMediaGroupDirectory))
                     {
                         Directory.CreateDirectory(Config.LibraryConfiguration.LibraryMediaGroupDirectory);
@@ -513,7 +513,7 @@ namespace gaseous_server.Classes
                     // clean up
                     if (Directory.Exists(ZipFileTempPath))
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.media_group", "mediagroup.cleaning_up");
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.mediagroup_cleaning_up);
                         Directory.Delete(ZipFileTempPath, true);
                     }
 
@@ -538,7 +538,7 @@ namespace gaseous_server.Classes
                     dbDict["bs"] = GameRomMediaGroupItem.GroupBuildStatus.Failed;
                     await db.ExecuteCMDAsync(sql, dbDict);
 
-                    Logging.LogKey(Logging.LogType.Critical, "process.media_group", "mediagroup.media_group_building_has_failed", null, null, ex);
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.mediagroup_media_group_building_has_failed, null, ex);
                 }
             }
         }

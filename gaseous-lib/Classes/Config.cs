@@ -579,7 +579,7 @@ namespace gaseous_server.Classes
 
                     try
                     {
-                        Logging.LogKey(Logging.LogType.Debug, "process.database", "database.reading_setting", null, new string[] { SettingName });
+                        Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_reading_setting, new string[] { SettingName });
 
                         sql = "SELECT ValueType, Value, ValueDate FROM Settings WHERE Setting = @SettingName";
 
@@ -607,14 +607,14 @@ namespace gaseous_server.Classes
                     }
                     catch (Exception ex)
                     {
-                        Logging.LogKey(Logging.LogType.Critical, "process.database", "database.failed_reading_setting", null, new string[] { SettingName }, ex);
+                        Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_failed_reading_setting, new string[] { SettingName }, ex);
                         throw;
                     }
                 }
             }
             catch (InvalidCastException castEx)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.settings", "settings.exception_when_reading_server_setting_resetting_to_default", null, new string[] { SettingName }, castEx);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.settings_exception_when_reading_server_setting_resetting_to_default, new string[] { SettingName }, castEx);
 
                 // delete broken setting and return the default
                 // this error is probably generated during an upgrade
@@ -634,7 +634,7 @@ namespace gaseous_server.Classes
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Critical, "process.settings", "settings.exception_when_reading_server_setting", null, new string[] { SettingName }, ex);
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.settings_exception_when_reading_server_setting, new string[] { SettingName }, ex);
                 throw;
             }
         }
@@ -652,7 +652,8 @@ namespace gaseous_server.Classes
             string sql = "REPLACE INTO Settings (Setting, ValueType, Value, ValueDate) VALUES (@SettingName, @ValueType, @Value, @ValueDate)";
             Dictionary<string, object> dbDict = BuildSettingWriteParameters(SettingName, Value);
 
-            Logging.LogKey(Logging.LogType.Debug, "process.database", "database.storing_setting_to_value", null, new string[] { SettingName, Value?.ToString() ?? "" });
+            Logging.LogKey(Logging.LogType.Debug, Logging.LogMessage.database_storing_setting_to_value, new string[] { SettingName, Value?.ToString() ?? "" });
+
             try
             {
                 db.ExecuteCMD(sql, dbDict);
@@ -668,7 +669,7 @@ namespace gaseous_server.Classes
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Critical, "process.database", "database.failed_storing_setting", null, new string[] { SettingName }, ex);
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_failed_storing_setting, new string[] { SettingName }, ex);
                 throw;
             }
         }

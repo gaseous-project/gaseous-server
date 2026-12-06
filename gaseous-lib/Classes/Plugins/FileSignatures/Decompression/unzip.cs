@@ -19,21 +19,21 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
         /// <inheritdoc/>
         public Task DecompressFile(string CompressedFilePath, string OutputDirectory)
         {
-            Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.decompressing_using_zip");
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_decompressing_using_zip);
             try
             {
                 using (var archive = SharpCompress.Archives.Zip.ZipArchive.OpenArchive(CompressedFilePath))
                 {
                     foreach (var entry in archive.Entries.Where(entry => !entry.IsDirectory))
                     {
-                        Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.extracting_file", null, new string[] { entry.Key });
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_extracting_file, new string[] { entry.Key });
                         entry.WriteToDirectory(OutputDirectory);
                     }
                 }
             }
             catch (Exception zipEx)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.get_signature", "getsignature.unzip_error", null, null, zipEx);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.getsignature_unzip_error, null, zipEx);
                 throw;
             }
 

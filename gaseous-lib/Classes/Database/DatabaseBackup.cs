@@ -47,8 +47,7 @@ namespace gaseous_server.Classes
         /// <param name="backupFilePath">Absolute path where the .sql dump will be written.</param>
         public static void Backup(string backupFilePath)
         {
-            Logging.LogKey(Logging.LogType.Information, "process.database", "database.backup_starting",
-                null, new[] { backupFilePath });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_backup_starting, new[] { backupFilePath });
 
             var cfg = Config.DatabaseConfiguration;
 
@@ -74,8 +73,7 @@ namespace gaseous_server.Classes
                     $"mysqldump completed but backup file is empty or missing: {backupFilePath}");
             }
 
-            Logging.LogKey(Logging.LogType.Information, "process.database", "database.backup_complete",
-                null, new[] { backupFilePath, fileInfo.Length.ToString() });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_backup_complete, new[] { backupFilePath, fileInfo.Length.ToString() });
         }
 
         /// <summary>
@@ -92,9 +90,7 @@ namespace gaseous_server.Classes
             var provider = ResolveProvider();
             string restoreCommand = BuildRestoreCommand(provider, backupFilePath);
 
-            Logging.LogKey(Logging.LogType.Critical, "process.database",
-                "database.migration_failed_restore_instructions",
-                null, new[]
+            Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_migration_failed_restore_instructions, new[]
                 {
                     failedVersion.ToString(),
                     failureReason,
@@ -102,23 +98,23 @@ namespace gaseous_server.Classes
                     restoreCommand
                 });
 
-            // Also write directly to console so it is always visible regardless of
-            // log-level filtering or log-sink failures during critical failure paths.
-            Console.Error.WriteLine();
-            Console.Error.WriteLine("=============================================================");
-            Console.Error.WriteLine(" DATABASE MIGRATION FAILED");
-            Console.Error.WriteLine("=============================================================");
-            Console.Error.WriteLine($" Failed at schema version : {failedVersion}");
-            Console.Error.WriteLine($" Reason                   : {failureReason}");
-            Console.Error.WriteLine($" Backup file              : {backupFilePath}");
-            Console.Error.WriteLine();
-            Console.Error.WriteLine(" To restore your database, run:");
-            Console.Error.WriteLine($"   {restoreCommand}");
-            Console.Error.WriteLine();
-            Console.Error.WriteLine(" Or using the Gaseous CLI:");
-            Console.Error.WriteLine($"   gaseous-cli db restore \"{backupFilePath}\"");
-            Console.Error.WriteLine("=============================================================");
-            Console.Error.WriteLine();
+            // // Also write directly to console so it is always visible regardless of
+            // // log-level filtering or log-sink failures during critical failure paths.
+            // Console.Error.WriteLine();
+            // Console.Error.WriteLine("=============================================================");
+            // Console.Error.WriteLine(" DATABASE MIGRATION FAILED");
+            // Console.Error.WriteLine("=============================================================");
+            // Console.Error.WriteLine($" Failed at schema version : {failedVersion}");
+            // Console.Error.WriteLine($" Reason                   : {failureReason}");
+            // Console.Error.WriteLine($" Backup file              : {backupFilePath}");
+            // Console.Error.WriteLine();
+            // Console.Error.WriteLine(" To restore your database, run:");
+            // Console.Error.WriteLine($"   {restoreCommand}");
+            // Console.Error.WriteLine();
+            // Console.Error.WriteLine(" Or using the Gaseous CLI:");
+            // Console.Error.WriteLine($"   gaseous-cli db restore \"{backupFilePath}\"");
+            // Console.Error.WriteLine("=============================================================");
+            // Console.Error.WriteLine();
         }
 
         /// <summary>
@@ -133,8 +129,7 @@ namespace gaseous_server.Classes
                 throw new FileNotFoundException($"Backup file not found: {backupFilePath}");
             }
 
-            Logging.LogKey(Logging.LogType.Warning, "process.database", "database.restore_starting",
-                null, new[] { backupFilePath });
+            Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_restore_starting, new[] { backupFilePath });
 
             var provider = ResolveProvider();
             var psi = BuildRestoreProcessStartInfo(provider);
@@ -157,8 +152,7 @@ namespace gaseous_server.Classes
                     $"Restore command '{psi.FileName}' exited with code {process.ExitCode}. stderr: {stderr}");
             }
 
-            Logging.LogKey(Logging.LogType.Information, "process.database", "database.restore_complete",
-                null, new[] { backupFilePath });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_restore_complete, new[] { backupFilePath });
         }
 
         /// <summary>

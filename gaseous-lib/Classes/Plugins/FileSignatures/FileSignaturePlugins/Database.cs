@@ -23,7 +23,7 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
             // check 1: do we have a signature for it?
             gaseous_server.Classes.SignatureManagement sc = new SignatureManagement();
 
-            Logging.LogKey(Logging.LogType.Information, "process.get_signature", "getsignature.checking_local_database_for_hash", null, new string[] { hash.Hash.sha256hash });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.getsignature_checking_local_database_for_hash, new string[] { hash.Hash.sha256hash });
 
             List<gaseous_server.Models.Signatures_Games> signatures = await sc.GetSignature(hash.Hash);
 

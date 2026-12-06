@@ -250,9 +250,7 @@ namespace gaseous_server.Classes
 
                 if (result.Passed)
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.database",
-                        "database.validation_check_passed",
-                        null, new[] { result.SchemaVersion.ToString(), result.CheckName });
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_validation_check_passed, new[] { result.SchemaVersion.ToString(), result.CheckName });
                 }
                 else
                 {
@@ -260,9 +258,7 @@ namespace gaseous_server.Classes
                         ? Logging.LogType.Critical
                         : Logging.LogType.Warning;
 
-                    Logging.LogKey(logLevel, "process.database",
-                        "database.validation_check_failed",
-                        null, new[] { result.SchemaVersion.ToString(), result.CheckName, result.FailureReason ?? "" });
+                    Logging.LogKey(logLevel, Logging.LogMessage.database_validation_check_failed, new[] { result.SchemaVersion.ToString(), result.CheckName, result.FailureReason ?? "" });
 
                     if (result.IsCritical) allPassed = false;
                 }

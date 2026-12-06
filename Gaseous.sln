@@ -1,4 +1,5 @@
-﻿Microsoft Visual Studio Solution File, Format Version 12.00
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 25.0.1704.4
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -29,6 +30,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "gaseous-processhost", "gaseous-processhost\gaseous-processhost.csproj", "{CFCDA316-2CBA-497D-87AC-EFB86E2705AE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "gaseous-lib", "gaseous-lib\gaseous-lib.csproj", "{E6B7DDA6-BD74-436D-BAC5-8E42D1AC6E2F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "gaseous-lib.SourceGenerators", "gaseous-lib.SourceGenerators\gaseous-lib.SourceGenerators.csproj", "{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E-EAC7-C090-1BA3-A61EC2A24D84}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -112,6 +117,17 @@ Global
 		{E6B7DDA6-BD74-436D-BAC5-8E42D1AC6E2F}.Release|x64.Build.0 = Release|Any CPU
 		{E6B7DDA6-BD74-436D-BAC5-8E42D1AC6E2F}.Release|x86.ActiveCfg = Release|Any CPU
 		{E6B7DDA6-BD74-436D-BAC5-8E42D1AC6E2F}.Release|x86.Build.0 = Release|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Debug|x64.Build.0 = Debug|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Release|x64.ActiveCfg = Release|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Release|x64.Build.0 = Release|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Release|x86.ActiveCfg = Release|Any CPU
+		{1A5BAA83-63F0-4D56-B80A-81FD7EF0D2B9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

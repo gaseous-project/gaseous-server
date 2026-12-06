@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Text.Json.Serialization;
 using gaseous_server;
 using gaseous_server.Classes;
@@ -149,7 +149,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
             }
             else if (!string.IsNullOrWhiteSpace(proxy))
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.forwardedheaders", "forwardedheaders.invalid_knownproxy_ip", null, new string[] { proxy });
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownproxy_ip, new string[] { proxy });
             }
         }
     }
@@ -165,24 +165,24 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
                 var parts = network.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 if (parts.Length != 2)
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.forwardedheaders", "forwardedheaders.invalid_knownnetwork", null, new string[] { network });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork, new string[] { network });
                     continue;
                 }
                 if (!IPAddress.TryParse(parts[0], out var prefix))
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.forwardedheaders", "forwardedheaders.invalid_knownnetwork_address", null, new string[] { parts[0] });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork_address, new string[] { parts[0] });
                     continue;
                 }
                 if (!int.TryParse(parts[1], out var prefixLen))
                 {
-                    Logging.LogKey(Logging.LogType.Warning, "process.forwardedheaders", "forwardedheaders.invalid_knownnetwork_prefixlen", null, new string[] { parts[1] });
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork_prefixlen, new string[] { parts[1] });
                     continue;
                 }
                 options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(prefix, prefixLen));
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.forwardedheaders", "forwardedheaders.failed_add_knownnetwork", null, new string[] { network }, ex);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_failed_add_knownnetwork, new string[] { network }, ex);
             }
         }
     }
@@ -519,7 +519,7 @@ await StartupInitializer.InitializeAsync(app.Services, app.Lifetime.ApplicationS
 await app.StartAsync();
 try
 {
-    Logging.LogKey(Logging.LogType.Information, "process.startup", "startup.web_server_ready");
+    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.startup_web_server_ready);
 }
 catch { /* logging should not block startup */ }
 await app.WaitForShutdownAsync();
@@ -527,7 +527,7 @@ await app.WaitForShutdownAsync();
 // Shutdown logging providers to flush buffers and cleanup resources
 try
 {
-    Logging.LogKey(Logging.LogType.Information, "process.shutdown", "shutdown.stopping_log_providers");
+    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.shutdown_stopping_log_providers);
 }
 catch { /* final log message may fail */ }
 Logging.ShutdownLogProviders();

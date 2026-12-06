@@ -129,7 +129,7 @@ namespace gaseous_server
 
             int newLibraryId = (int)(long)data.Rows[0][0];
 
-            Logging.LogKey(Logging.LogType.Information, "process.library_management", "librarymanagement.created_library_at_directory", null, new string[] { Name, PathName });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.librarymanagement_created_library_at_directory, new string[] { Name, PathName });
 
             LibraryItem library = await GetLibrary(newLibraryId);
 
@@ -146,7 +146,7 @@ namespace gaseous_server
             dbDict.Add("id", LibraryId);
             await db.ExecuteCMDAsync(sql, dbDict);
 
-            Logging.LogKey(Logging.LogType.Information, "process.library_management", "librarymanagement.updated_library", null, new string[] { Name });
+            Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.librarymanagement_updated_library, new string[] { Name });
 
             return await GetLibrary(LibraryId);
         }
@@ -164,7 +164,7 @@ namespace gaseous_server
                         (item.ItemType == ProcessQueue.QueueItemType.LibraryScanWorker && item.ItemState == ProcessQueue.QueueProcessor.QueueItemState.Running)
                     )
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.library_management", "librarymanagement.unable_to_delete_libraries_while_scan_running");
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.librarymanagement_unable_to_delete_libraries_while_scan_running);
                         throw new CannotDeleteLibraryWhileScanIsActive();
                     }
                 }
@@ -180,11 +180,11 @@ namespace gaseous_server
                 await db.ExecuteCMDAsync(sql, dbDict);
                 MetadataManagement.UpdateRomCounts(affectedMetadataMaps.AsEnumerable().Where(row => row["MetadataMapId"] != DBNull.Value).Select(row => (long)row["MetadataMapId"]));
 
-                Logging.LogKey(Logging.LogType.Information, "process.library_management", "librarymanagement.deleted_library_at_path", null, new string[] { library.Name, library.Path });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.librarymanagement_deleted_library_at_path, new string[] { library.Name, library.Path });
             }
             else
             {
-                Logging.LogKey(Logging.LogType.Warning, "process.library_management", "librarymanagement.unable_to_delete_default_library");
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.librarymanagement_unable_to_delete_default_library);
                 throw new CannotDeleteDefaultLibrary();
             }
         }

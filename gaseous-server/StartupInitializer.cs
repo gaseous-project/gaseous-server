@@ -19,13 +19,13 @@ namespace gaseous_server
             try
             {
                 Logging.WriteToDiskOnly = true;
-                Logging.LogKey(Logging.LogType.Information, "process.startup", "startup.starting_server", null, new string[] { Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "" });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.startup_starting_server, new string[] { Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "" });
 
                 // Wait for DB online
                 var db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionStringNoDatabase);
                 while (!stoppingToken.IsCancellationRequested)
                 {
-                    Logging.LogKey(Logging.LogType.Information, "process.startup", "startup.waiting_for_database");
+                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.startup_waiting_for_database);
                     if (db.TestConnection()) break;
                     await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
                 }
@@ -88,12 +88,12 @@ namespace gaseous_server
                 Bios.MigrateToNewFolderStructure();
 
                 // Repair stale counts before the server starts serving requests.
-                Logging.LogKey(Logging.LogType.Information, "process.startup", "startup.repairing_rom_counts");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.startup_repairing_rom_counts);
                 Stopwatch romCountRepairTimer = Stopwatch.StartNew();
                 MetadataManagement metadataManagement = new MetadataManagement();
                 metadataManagement.UpdateRomCounts();
                 romCountRepairTimer.Stop();
-                Logging.LogKey(Logging.LogType.Information, "process.startup", "startup.rom_count_repair_complete", null, new string[] { romCountRepairTimer.Elapsed.ToString() });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.startup_rom_count_repair_complete, new string[] { romCountRepairTimer.Elapsed.ToString() });
 
                 // Background tasks
                 ProcessQueue.QueueProcessor.QueueItems.Add(new ProcessQueue.QueueProcessor.QueueItem(ProcessQueue.QueueItemType.SignatureIngestor));
@@ -112,7 +112,7 @@ namespace gaseous_server
                 Config.BackgroundTasksEnabled = true;
 
                 Logging.WriteToDiskOnly = false;
-                Logging.LogKey(Logging.LogType.Information, "process.startup", "startup.initialization_complete");
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.startup_initialization_complete);
             }
             catch (OperationCanceledException)
             {
@@ -120,7 +120,7 @@ namespace gaseous_server
             }
             catch (Exception ex)
             {
-                Logging.LogKey(Logging.LogType.Critical, "process.startup", "startup.initialization_failed", null, null, ex);
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.startup_initialization_failed, null, ex);
             }
         }
     }

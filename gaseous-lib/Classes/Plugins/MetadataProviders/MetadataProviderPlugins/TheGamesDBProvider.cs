@@ -370,7 +370,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.TheGamesDBProvider
                 catch (Exception ex)
                 {
                     // Log the exception or handle it as needed
-                    Logging.LogKey(Logging.LogType.Warning, "TheGamesDBProvider", $"Error fetching game bundle for game ID {id}: {ex.Message}");
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.TheGamesDBProvider_fetch_bundle_failed, new[] { id.ToString(), ex.Message }, ex);
 
                     if (cacheStatus == Storage.CacheStatus.Expired)
                     {

@@ -124,7 +124,7 @@ namespace gaseous_server.Classes.Plugins.LogProviders
 
             var logOutput = Newtonsoft.Json.JsonConvert.SerializeObject(logItem, jsonSettings);
 
-            await _writeLock.WaitAsync().ConfigureAwait(false);
+            await _writeLock.WaitAsync(CancellationToken.None).ConfigureAwait(false);
             try
             {
                 EnsureWriterInitialized();
@@ -151,7 +151,7 @@ namespace gaseous_server.Classes.Plugins.LogProviders
                     throw new DirectoryNotFoundException(logDirectory);
                 }
 
-                Logging.LogKey(Logging.LogType.Information, "process.maintenance", "maintenance.removing_files_older_than_days_from_path", null, new string[] { Config.LoggingConfiguration.LogRetention.ToString(), logDirectory });
+                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.maintenance_removing_files_older_than_days_from_path, new string[] { Config.LoggingConfiguration.LogRetention.ToString(), logDirectory });
 
                 var logFiles = Directory.GetFiles(logDirectory);
                 var retentionPeriod = TimeSpan.FromDays(Math.Max(Config.LoggingConfiguration.LogRetention, 1));
@@ -160,7 +160,7 @@ namespace gaseous_server.Classes.Plugins.LogProviders
                     var fileInfo = new FileInfo(logFile);
                     if (DateTime.UtcNow - fileInfo.LastAccessTime > retentionPeriod)
                     {
-                        Logging.LogKey(Logging.LogType.Warning, "process.maintenance", "maintenance.deleting_file", null, new string[] { logFile });
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.maintenance_deleting_file, new string[] { logFile });
                         File.Delete(logFile);
                     }
                 }
@@ -168,7 +168,7 @@ namespace gaseous_server.Classes.Plugins.LogProviders
             catch (Exception ex)
             {
                 // log the exception using the built-in logging system
-                Logging.LogKey(Logging.LogType.Warning, "process.maintenance", "Error during TextFileProvider log maintenance: " + ex.Message, null, null, ex, false, null);
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.maintenance_text_file_provider_log_maintenance_failed, new[] { ex.Message }, ex);
             }
             return true;
         }
