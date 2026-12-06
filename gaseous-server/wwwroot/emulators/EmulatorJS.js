@@ -9,7 +9,12 @@ let returnToPage = getQueryString('returnto', 'string');
 console.log("Return to page before decoding: ", returnToPage);
 if (returnToPage) {
     returnToPage = decodeURIComponent(returnToPage);
-    console.log("Return to page after decoding: ", returnToPage);
+    if (isSafeSameOrigin(returnToPage)) {
+        console.log("Return to page after decoding: ", returnToPage);
+    } else {
+        console.log("Return to page is not safe same-origin.");
+        returnToPage = null;
+    }
 }
 
 // get core data from cores.json

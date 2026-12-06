@@ -72,9 +72,16 @@ namespace gaseous_server.Classes
                 ExceptionValue = Common.ReturnValueIfNull(exceptionValue, "").ToString()
             };
 
+            if (eventType == LogType.Critical || eventType == LogType.Warning)
+            {
+                Task.Run(() => WriteLogAsync(logItem, logToDiskOnly).GetAwaiter().GetResult());
+            }
+            else
+            {
 #pragma warning disable CS0618
-            _ = Task.Run(() => WriteLogAsync(logItem, logToDiskOnly));
+                _ = Task.Run(() => WriteLogAsync(logItem, logToDiskOnly));
 #pragma warning restore CS0618
+            }
         }
 
         /// <summary>

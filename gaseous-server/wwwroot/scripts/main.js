@@ -1125,7 +1125,18 @@ async function BuildLaunchLink(engine, core, platformId, gameId, romId, isMediaG
 
     let returnLink = '/index.html';
 
-    let returnToPage = window.location.href;
+    let returnToPage = getQueryString('returnto', 'string');
+
+    if (returnToPage) {
+        returnToPage = decodeURIComponent(returnToPage);
+        if (!isSafeSameOrigin(returnToPage)) {
+            console.log("Return to page is not safe same-origin.");
+            returnToPage = null;
+        }
+    }
+    if (!returnToPage) {
+        returnToPage = window.location.href;
+    }
 
     // check if engine is valid
     let validEngines = ['EmulatorJS'];
@@ -1406,4 +1417,22 @@ async function BuildGameLaunchLink(gamePlatformObject) {
     }
 
     return returnLink;
+}
+
+function isSafeSameOrigin(returnToPage) {
+    if (!returnToPage) return false;
+
+    try {
+        // Parse relative to the current origin
+        const parsedUrl = new URL(returnToPage, window.location.origin);
+
+        // Ensure the protocol is http/https and the origin matches
+        return (
+            (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+            parsedUrl.origin === window.location.origin
+        );
+    } catch (e) {
+        // Invalid URL format
+        return false;
+    }
 }

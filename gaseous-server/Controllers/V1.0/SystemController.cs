@@ -239,7 +239,7 @@ ORDER BY Platform.`Name`; ";
                             // update max concurrent subtasks
                             if (TaskConfiguration.MaxConcurrentSubTasks >= taskItem.MinimumAllowedMaxConcurrentSubTasks)
                             {
-                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_new_max_concurrent_subtasks);
+                                Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.updatebackgroundtask_updating_task_new_max_concurrent_subtasks, new string[] { TaskConfiguration.Task, TaskConfiguration.MaxConcurrentSubTasks.ToString() });
 
                                 Config.SetSetting<string>("MaxConcurrentSubTasks_" + TaskConfiguration.Task, TaskConfiguration.MaxConcurrentSubTasks.ToString());
 
@@ -254,7 +254,7 @@ ORDER BY Platform.`Name`; ";
                             }
                             else
                             {
-                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.updatebackgroundtask_max_concurrent_subtasks_below_minimum_skipping);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.updatebackgroundtask_max_concurrent_subtasks_below_minimum_skipping, new string[] { TaskConfiguration.MaxConcurrentSubTasks.ToString(), TaskConfiguration.Task, taskItem.MinimumAllowedMaxConcurrentSubTasks.ToString() });
                             }
 
                             // update task weekdays

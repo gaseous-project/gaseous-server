@@ -327,7 +327,7 @@ namespace gaseous_server.Classes
 										if (!stepSucceeded)
 										{
 											string reason = lastException?.Message ?? "Unknown error";
-											Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_schema_upgrade_failed_unable_to_continue, Array.Empty<string>());
+											Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.database_schema_upgrade_failed_unable_to_continue, null, lastException);
 
 											if (backupTaken)
 											{
