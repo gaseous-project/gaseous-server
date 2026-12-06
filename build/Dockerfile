@@ -21,7 +21,7 @@ COPY .. ./
 # Restore as distinct layers
 RUN dotnet restore "gaseous-server/gaseous-server.csproj" -a $TARGETARCH
 # Build and publish a release
-RUN dotnet publish "gaseous-server/gaseous-server.csproj" --use-current-runtime --self-contained true -c Release -o out -a $TARGETARCH
+RUN dotnet publish "gaseous-server/gaseous-server.csproj" --self-contained true -c Release -o out -a $TARGETARCH
 
 # download and unzip EmulatorJS from CDN
 RUN bash build/scripts/get-ejs-git.sh
