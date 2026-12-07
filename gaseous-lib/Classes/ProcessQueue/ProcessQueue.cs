@@ -707,6 +707,7 @@ Logging.LogMessage.queue_added_subtask,
                             {
                                 "gaseous-processhost.dll",
                                 "--service", _ItemType.ToString(),
+                                "--configpath", Config.ConfigurationPath,
                                 "--correlationid", _CorrelationId,
                                 "--reportingserver", $"http://localhost:{Config.LocalCommsPort}"
                             };

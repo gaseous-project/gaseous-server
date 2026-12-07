@@ -14,6 +14,8 @@ namespace gaseous_server.Classes
     {
         static ConfigFile _config;
 
+        private static string _configurationPath;
+
         /// <summary>
         /// The path where the configuration file and related files (logs, localisation) are stored. By default this is in the user's profile folder under .gaseous-server, but can be overridden by setting the GASEOUS_CONFIG_PATH environment variable (useful for services/containers). The config file itself is stored as config.json within this folder, and a backup of the previous config is stored as config.json.backup when changes are made.
         /// </summary>
@@ -21,15 +23,23 @@ namespace gaseous_server.Classes
         {
             get
             {
+                if (!string.IsNullOrWhiteSpace(_configurationPath))
+                {
+                    return _configurationPath;
+                }
+
                 // Allow override via environment variable for services/containers
                 var overridePath = Environment.GetEnvironmentVariable("GASEOUS_CONFIG_PATH");
                 if (!string.IsNullOrWhiteSpace(overridePath))
                 {
-                    return overridePath;
+                    _configurationPath = overridePath;
+                    return _configurationPath;
                 }
 
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gaseous-server");
+                _configurationPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gaseous-server");
+                return _configurationPath;
             }
+            set { _configurationPath = value; }
         }
 
         /// <summary>
