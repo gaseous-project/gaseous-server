@@ -745,7 +745,7 @@ Logging.LogMessage.queue_added_subtask,
 
                             if (process.ExitCode != 0)
                             {
-                                throw new Exception("Service-host exited with code " + process.ExitCode);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, new[] { "Service-host exited with code " + process.ExitCode });
                             }
 
                             // clear all subtasks as they were executed in the out of process instance
