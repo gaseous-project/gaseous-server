@@ -23,6 +23,7 @@ namespace GaseousServerHost.Classes.CLI
             Console.WriteLine("  --help                     Display this help message");
             Console.WriteLine("  --version                  Display the version of the service");
             Console.WriteLine("  --service <name>           Specify the service name to run");
+            Console.WriteLine("  --configpath <path>        Specify the configuration path for the Gaseous server");
             Console.WriteLine("  --reportingserver <url>    Specify the reporting server URL");
             Console.WriteLine("  --processid <id>           Specify the process ID for the service instance");
             Console.WriteLine("  --correlationid <id>       Specify a correlation ID for logging");

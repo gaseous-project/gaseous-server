@@ -705,8 +705,8 @@ Logging.LogMessage.queue_added_subtask,
                             // if the task is configured to run out of process, but we're currently running in process, then we should launch a new instance of the process host to run the task, rather than running it in the current process
                             string[] args = new string[]
                             {
-                                "gaseous-processhost.dll",
                                 "--service", _ItemType.ToString(),
+                                "--configpath", Config.ConfigurationPath,
                                 "--correlationid", _CorrelationId,
                                 "--reportingserver", $"http://localhost:{Config.LocalCommsPort}"
                             };
@@ -715,28 +715,38 @@ Logging.LogMessage.queue_added_subtask,
                             {
                                 args = args.Append("--force").ToArray();
                             }
-                            using var process = new System.Diagnostics.Process
+
+                            try
                             {
-                                StartInfo = new System.Diagnostics.ProcessStartInfo
+                                string processPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)
+                                ?? throw new InvalidOperationException("Unable to determine the process host directory.");
+                                using var process = new System.Diagnostics.Process
                                 {
-                                    FileName = "dotnet",
-                                    WorkingDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location),
-                                    Arguments = string.Join(" ", args),
-                                    UseShellExecute = false,
-                                    RedirectStandardOutput = false,
-                                    RedirectStandardError = false,
-                                    CreateNoWindow = true
+                                    StartInfo = new System.Diagnostics.ProcessStartInfo(Path.Combine(processPath, "gaseous-processhost"), args)
+                                    {
+                                        WorkingDirectory = processPath,
+                                        UseShellExecute = false,
+                                        RedirectStandardOutput = false,
+                                        RedirectStandardError = false,
+                                        CreateNoWindow = true
+                                    }
+                                };
+
+                                Console.WriteLine(string.Join(" ", args));
+
+                                process.Start();
+                                await process.WaitForExitAsync();
+
+                                if (process.ExitCode != 0)
+                                {
+                                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, new Exception("Service-host exited with code " + process.ExitCode));
                                 }
-                            };
-
-                            Console.WriteLine(string.Join(" ", args));
-
-                            process.Start();
-                            await process.WaitForExitAsync();
-
-                            if (process.ExitCode != 0)
+                            }
+                            catch (Exception ex)
                             {
-                                throw new Exception("Service-host exited with code " + process.ExitCode);
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, ex);
+                                _LastResult = "";
+                                _LastError = ex.ToString();
                             }
 
                             // clear all subtasks as they were executed in the out of process instance

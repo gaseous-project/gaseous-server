@@ -33,6 +33,10 @@ for (int i = 0; i < cmdArgs.Length; i++)
     {
         serviceName = cmdArgs[i + 1];
     }
+    else if (cmdArgs[i] == "--configpath" && i + 1 < cmdArgs.Length)
+    {
+        Config.OverrideConfigurationPath(cmdArgs[i + 1]);
+    }
     else if (cmdArgs[i] == "--reportingserver" && i + 1 < cmdArgs.Length)
     {
         reportingServerUrl = cmdArgs[i + 1];
@@ -93,6 +97,9 @@ try
 
     // API metadata source
     HasheousClient.WebApp.HttpHelper.BaseUri = Config.MetadataConfiguration.HasheousHost;
+
+    // Get the Gaseous configuration path
+    Console.WriteLine($"Gaseous configuration path: {Config.ConfigurationPath}");
 
     Console.WriteLine($"Starting service '{serviceName}' with reporting server '{reportingServerUrl}' and correlation ID '{correlationId}'.");
     await Task.Execute();
