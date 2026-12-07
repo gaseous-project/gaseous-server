@@ -732,8 +732,18 @@ Logging.LogMessage.queue_added_subtask,
 
                             Console.WriteLine(string.Join(" ", args));
 
-                            process.Start();
-                            await process.WaitForExitAsync();
+                            try
+                            {
+                                process.Start();
+                                await process.WaitForExitAsync();
+                            }
+                            catch (Exception ex)
+                            {
+                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, ex);
+                                _LastResult = "";
+                                _LastError = ex.ToString();
+                                throw;
+                            }
 
                             if (process.ExitCode != 0)
                             {
