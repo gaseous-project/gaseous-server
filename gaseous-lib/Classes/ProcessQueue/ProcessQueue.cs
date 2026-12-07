@@ -705,7 +705,6 @@ Logging.LogMessage.queue_added_subtask,
                             // if the task is configured to run out of process, but we're currently running in process, then we should launch a new instance of the process host to run the task, rather than running it in the current process
                             string[] args = new string[]
                             {
-                                "gaseous-processhost.dll",
                                 "--service", _ItemType.ToString(),
                                 "--configpath", Config.ConfigurationPath,
                                 "--correlationid", _CorrelationId,
@@ -720,7 +719,7 @@ Logging.LogMessage.queue_added_subtask,
                             {
                                 StartInfo = new System.Diagnostics.ProcessStartInfo
                                 {
-                                    FileName = "dotnet",
+                                    FileName = "gaseous-processhost",
                                     WorkingDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location),
                                     Arguments = string.Join(" ", args),
                                     UseShellExecute = false,
@@ -742,7 +741,6 @@ Logging.LogMessage.queue_added_subtask,
                                 Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, ex);
                                 _LastResult = "";
                                 _LastError = ex.ToString();
-                                throw;
                             }
 
                             if (process.ExitCode != 0)
