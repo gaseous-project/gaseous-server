@@ -39,7 +39,15 @@ namespace gaseous_server.Classes
                 _configurationPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gaseous-server");
                 return _configurationPath;
             }
-            set { _configurationPath = value; }
+        }
+
+        /// <summary>
+        /// Overrides the default configuration path with the specified path. This allows the application to use a custom location for the configuration file and related files (logs, localisation).
+        /// </summary>
+        /// <param name="path"></param>
+        public static void OverrideConfigurationPath(string path)
+        {
+            _configurationPath = path;
         }
 
         /// <summary>

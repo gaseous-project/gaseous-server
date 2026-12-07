@@ -35,7 +35,7 @@ for (int i = 0; i < cmdArgs.Length; i++)
     }
     else if (cmdArgs[i] == "--configpath" && i + 1 < cmdArgs.Length)
     {
-        Config.ConfigurationPath = cmdArgs[i + 1];
+        Config.OverrideConfigurationPath(cmdArgs[i + 1]);
     }
     else if (cmdArgs[i] == "--reportingserver" && i + 1 < cmdArgs.Length)
     {

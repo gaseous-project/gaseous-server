@@ -715,37 +715,38 @@ Logging.LogMessage.queue_added_subtask,
                             {
                                 args = args.Append("--force").ToArray();
                             }
-                            using var process = new System.Diagnostics.Process
-                            {
-                                StartInfo = new System.Diagnostics.ProcessStartInfo
-                                {
-                                    FileName = "gaseous-processhost",
-                                    WorkingDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location),
-                                    Arguments = string.Join(" ", args),
-                                    UseShellExecute = false,
-                                    RedirectStandardOutput = false,
-                                    RedirectStandardError = false,
-                                    CreateNoWindow = true
-                                }
-                            };
-
-                            Console.WriteLine(string.Join(" ", args));
 
                             try
                             {
+                                string processPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)
+                                ?? throw new InvalidOperationException("Unable to determine the process host directory.");
+                                using var process = new System.Diagnostics.Process
+                                {
+                                    StartInfo = new System.Diagnostics.ProcessStartInfo(Path.Combine(processPath, "gaseous-processhost"), args)
+                                    {
+                                        WorkingDirectory = processPath,
+                                        UseShellExecute = false,
+                                        RedirectStandardOutput = false,
+                                        RedirectStandardError = false,
+                                        CreateNoWindow = true
+                                    }
+                                };
+
+                                Console.WriteLine(string.Join(" ", args));
+
                                 process.Start();
                                 await process.WaitForExitAsync();
+
+                                if (process.ExitCode != 0)
+                                {
+                                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, new Exception("Service-host exited with code " + process.ExitCode));
+                                }
                             }
                             catch (Exception ex)
                             {
                                 Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, ex);
                                 _LastResult = "";
                                 _LastError = ex.ToString();
-                            }
-
-                            if (process.ExitCode != 0)
-                            {
-                                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, new[] { "Service-host exited with code " + process.ExitCode });
                             }
 
                             // clear all subtasks as they were executed in the out of process instance
