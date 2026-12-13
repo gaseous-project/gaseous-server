@@ -14,6 +14,21 @@ namespace gaseous_server
 {
     public static class StartupInitializer
     {
+        public static async Task RepairFirstRunStatusAsync()
+        {
+            if (Config.FirstRunStatus != "0")
+            {
+                return;
+            }
+
+            var db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionString);
+            var users = await db.ExecuteCMDAsync("SELECT 1 FROM Users LIMIT 1;");
+            if (users.Rows.Count > 0)
+            {
+                Config.SetSetting("FirstRunStatus", "1");
+            }
+        }
+
         public static async Task InitializeAsync(IServiceProvider services, CancellationToken stoppingToken)
         {
             try

@@ -6,6 +6,7 @@ using gaseous_server.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 using static gaseous_server.Classes.Content.ContentManager;
 
 namespace gaseous_server.Controllers.v1_1
@@ -302,14 +303,9 @@ namespace gaseous_server.Controllers.v1_1
 
                 // return the raw data
                 var inlineTypes = new[] { "application/pdf", "image/png", "image/jpeg", "image/gif" };
-                if (inlineTypes.Contains(contentMeta.FileMimeType))
-                {
-                    Response.Headers["Content-Disposition"] = $"inline; filename=\"{contentMeta.FileName}{contentMeta.FileExtension}\"";
-                }
-                else
-                {
-                    Response.Headers["Content-Disposition"] = $"attachment; filename=\"{contentMeta.FileName}{contentMeta.FileExtension}\"";
-                }
+                var disposition = new ContentDispositionHeaderValue(inlineTypes.Contains(contentMeta.FileMimeType) ? "inline" : "attachment");
+                disposition.SetHttpFileName(contentMeta.FileName + contentMeta.FileExtension);
+                Response.Headers.ContentDisposition = disposition.ToString();
                 Response.Headers["Content-Length"] = contentMeta.Size.ToString();
 
                 var content = await GetMetadataItemContentData(attachmentId, user);

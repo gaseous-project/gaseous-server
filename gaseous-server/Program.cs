@@ -17,15 +17,24 @@ using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 using Microsoft.AspNetCore.HttpOverrides;
-using System.Net;
 using System.Linq;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Microsoft.OpenApi;
+using Microsoft.AspNetCore.DataProtection;
+using System.Security.Cryptography.X509Certificates;
 
 // Defer heavy startup work so Windows Service can report RUNNING quickly
 
 // set up server
 var builder = WebApplication.CreateBuilder(args);
+var httpsSettings = builder.Configuration.GetSection("Https").Get<HttpsSettings>() ?? new HttpsSettings();
+(X509Certificate2 Certificate, X509Certificate2Collection Chain)? httpsCertificate =
+    httpsSettings.Enabled ? httpsSettings.LoadCertificate() : null;
+if (httpsSettings.Enabled && (httpsSettings.Port <= 0 || httpsSettings.Port > 65535 ||
+    httpsSettings.Port == Config.ServerPort || httpsSettings.Port == Config.LocalCommsPort))
+{
+    throw new InvalidOperationException("The HTTPS port must be valid and distinct from the HTTP and local communication ports.");
+}
 
 // Enable Windows Service support when running on Windows as a service
 if (OperatingSystem.IsWindows())
@@ -48,7 +57,7 @@ builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenLocalhost(Config.LocalCommsPort); // for local inter-process communication (e.g. with the process host)
 
-    if (builder.Environment.IsDevelopment())
+    if (builder.Environment.IsDevelopment() && !httpsSettings.Enabled)
     {
         // In development mode, also listen on localhost HTTPS (port 5199 from launchSettings)
         options.ListenAnyIP(5198, listenOptions =>
@@ -60,9 +69,36 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         options.ListenAnyIP(Config.ServerPort); // for incoming API requests; ListenAnyIP allows external access when not running in a container, and still works with Docker's port forwarding when running in a container
     }
+
+    if (httpsCertificate != null)
+    {
+        options.ListenAnyIP(httpsSettings.Port, listenOptions =>
+            listenOptions.UseHttps(httpsOptions =>
+            {
+                httpsOptions.ServerCertificate = httpsCertificate.Value.Certificate;
+                httpsOptions.ServerCertificateChain = httpsCertificate.Value.Chain;
+            }));
+    }
 });
 
 // Add services to the container.
+string dataProtectionPath = Path.Combine(Config.ConfigurationPath, "data-protection-keys");
+if (OperatingSystem.IsWindows())
+{
+    Directory.CreateDirectory(dataProtectionPath);
+}
+else
+{
+    Directory.CreateDirectory(dataProtectionPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    File.SetUnixFileMode(dataProtectionPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+}
+builder.Services.AddDataProtection()
+    .SetApplicationName("gaseous-server")
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath));
+if (httpsSettings.Enabled && httpsSettings.RedirectHttp)
+{
+    builder.Services.AddHttpsRedirection(options => options.HttpsPort = httpsSettings.Port);
+}
 builder.Services.AddControllers().AddJsonOptions(x =>
 {
     // serialize enums as strings in api responses (e.g. Role)
@@ -129,64 +165,8 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = int.MaxValue;
     options.MultipartHeadersLengthLimit = int.MaxValue;
 });
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.RequireHeaderSymmetry = Config.ReverseProxyConfiguration.RequireHeaderSymmetry;
-    options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
-
-    // Replace any defaults
-    options.KnownProxies.Clear();
-    options.KnownNetworks.Clear();
-
-    // Known proxies (IP addresses)
-    if (Config.ReverseProxyConfiguration.KnownProxies != null)
-    {
-        foreach (var proxy in Config.ReverseProxyConfiguration.KnownProxies)
-        {
-            if (IPAddress.TryParse(proxy, out var ip))
-            {
-                options.KnownProxies.Add(ip);
-            }
-            else if (!string.IsNullOrWhiteSpace(proxy))
-            {
-                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownproxy_ip, new string[] { proxy });
-            }
-        }
-    }
-
-    // Known networks (CIDR)
-    if (Config.ReverseProxyConfiguration.KnownNetworks != null)
-    {
-        foreach (var network in Config.ReverseProxyConfiguration.KnownNetworks)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(network)) continue;
-                var parts = network.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                if (parts.Length != 2)
-                {
-                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork, new string[] { network });
-                    continue;
-                }
-                if (!IPAddress.TryParse(parts[0], out var prefix))
-                {
-                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork_address, new string[] { parts[0] });
-                    continue;
-                }
-                if (!int.TryParse(parts[1], out var prefixLen))
-                {
-                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork_prefixlen, new string[] { parts[1] });
-                    continue;
-                }
-                options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(prefix, prefixLen));
-            }
-            catch (Exception ex)
-            {
-                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_failed_add_knownnetwork, new string[] { network }, ex);
-            }
-        }
-    }
-});
+builder.Services.Configure<ForwardedHeadersOptions>(
+    options => ForwardedProxy.Configure(options, Config.ReverseProxyConfiguration));
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -236,12 +216,16 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
             options.SignIn.RequireConfirmedPhoneNumber = false;
             options.SignIn.RequireConfirmedEmail = false;
             options.SignIn.RequireConfirmedAccount = false;
+            options.Lockout.AllowedForNewUsers = true;
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         })
     .AddUserStore<UserStore>()
     .AddRoleStore<RoleStore>()
     .AddDefaultTokenProviders()
     .AddDefaultUI()
     ;
+builder.Services.AddRateLimiter(LoginRateLimit.Configure);
 builder.Services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.Name = "Gaseous.Identity";
@@ -441,8 +425,14 @@ if (app.Environment.IsDevelopment())
 // Use the configured ForwardedHeadersOptions from DI (includes KnownProxies/Networks)
 app.UseForwardedHeaders();
 
-app.UseHttpsRedirection();
+if (httpsSettings.Enabled && httpsSettings.RedirectHttp)
+{
+    app.UseWhen(context => context.Connection.LocalPort != Config.LocalCommsPort,
+        branch => branch.UseHttpsRedirection());
+}
 
+app.UseRouting();
+app.UseRateLimiter();
 app.UseResponseCaching();
 
 app.UseAuthentication();
@@ -518,6 +508,7 @@ app.Use(async (context, next) =>
 });
 
 await StartupInitializer.InitializeAsync(app.Services, app.Lifetime.ApplicationStopping);
+await StartupInitializer.RepairFirstRunStatusAsync();
 
 // Start the web server explicitly so we only report RUNNING after Kestrel is accepting connections
 await app.StartAsync();

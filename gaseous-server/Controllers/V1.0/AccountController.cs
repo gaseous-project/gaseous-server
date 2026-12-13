@@ -1,4 +1,5 @@
 using System.Data;
+using System.Collections.Concurrent;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Asp.Versioning;
 using IGDB;
@@ -22,6 +24,7 @@ namespace gaseous_server.Controllers
     [Authorize]
     public class AccountController : Controller
     {
+        private static readonly ConcurrentDictionary<string, SemaphoreSlim> PasswordLoginLocks = new();
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IEmailSender _emailSender;
@@ -42,6 +45,7 @@ namespace gaseous_server.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("Login")]
+        [EnableRateLimiting(gaseous_server.LoginRateLimit.PolicyName)]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             // Disable local password login when turned off
@@ -78,29 +82,45 @@ namespace gaseous_server.Controllers
                     return Unauthorized();
                 }
 
-                // This doesn't count login failures towards account lockout
-                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-                var result = await _signInManager.PasswordSignInAsync(user.UserName, model.Password, model.RememberMe, lockoutOnFailure: false);
-                if (result.Succeeded)
+                var loginLock = PasswordLoginLocks.GetOrAdd(user.Id, _ => new SemaphoreSlim(1, 1));
+                await loginLock.WaitAsync(HttpContext.RequestAborted);
+                try
                 {
-                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_logged_in, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
-                    return Ok(new { success = true });
-                }
-                if (result.RequiresTwoFactor)
-                {
-                    // Return a hint to the client to prompt for 2FA code
-                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_requires_two_factor, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
-                    return Ok(new { requiresTwoFactor = true, rememberMe = model.RememberMe });
-                }
-                if (result.IsLockedOut)
-                {
-                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_locked_out, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
-                    return Unauthorized();
-                }
-                else
-                {
+                    user = await _userManager.FindByIdAsync(user.Id);
+                    if (user == null)
+                    {
+                        return Unauthorized();
+                    }
+                    if (!await _userManager.GetLockoutEnabledAsync(user))
+                    {
+                        var lockoutResult = await _userManager.SetLockoutEnabledAsync(user, true);
+                        if (!lockoutResult.Succeeded)
+                        {
+                            return Problem("Unable to enable account lockout.");
+                        }
+                    }
+                    var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: true);
+                    if (result.Succeeded)
+                    {
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_user_logged_in, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                        return Ok(new { success = true });
+                    }
+                    if (result.RequiresTwoFactor)
+                    {
+                        Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.login_requires_two_factor, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                        return Ok(new { requiresTwoFactor = true, rememberMe = model.RememberMe });
+                    }
+                    if (result.IsLockedOut)
+                    {
+                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.login_locked_out, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
+                        return Unauthorized();
+                    }
                     Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.login_unknown_error_user, new[] { user.UserName, HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown" });
                     return Unauthorized();
+                }
+                finally
+                {
+                    loginLock.Release();
                 }
             }
 
@@ -329,7 +349,7 @@ namespace gaseous_server.Controllers
                 user.Id = rawUser.Id;
                 user.UserName = rawUser.UserName ?? rawUser.NormalizedEmail.ToLower();
                 user.EmailAddress = rawUser.NormalizedEmail.ToLower();
-                user.LockoutEnabled = rawUser.LockoutEnabled;
+                user.LockoutEnabled = await _userManager.IsLockedOutAsync(rawUser);
                 user.LockoutEnd = rawUser.LockoutEnd;
                 user.SecurityProfile = rawUser.SecurityProfile;
                 user.ProfileId = rawUser.ProfileId;
@@ -437,7 +457,7 @@ namespace gaseous_server.Controllers
                 UserViewModel user = new UserViewModel();
                 user.Id = rawUser.Id;
                 user.EmailAddress = rawUser.NormalizedEmail.ToLower();
-                user.LockoutEnabled = rawUser.LockoutEnabled;
+                user.LockoutEnabled = await _userManager.IsLockedOutAsync(rawUser);
                 user.LockoutEnd = rawUser.LockoutEnd;
                 user.SecurityProfile = rawUser.SecurityProfile;
                 user.ProfileId = rawUser.ProfileId;
