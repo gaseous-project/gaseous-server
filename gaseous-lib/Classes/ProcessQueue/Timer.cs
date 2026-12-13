@@ -1,4 +1,5 @@
 using System;
+using Authentication;
 using gaseous_server.Classes;
 using Microsoft.Extensions.Hosting;
 
@@ -8,6 +9,8 @@ namespace gaseous_server
     public class TimedHostedService : IHostedService, IDisposable
     {
         private Timer? _timer = null;
+
+        DateTime lastCleanupTime = DateTime.UtcNow;
 
         public Task StartAsync(CancellationToken stoppingToken)
         {
@@ -22,6 +25,19 @@ namespace gaseous_server
 
         private void DoWork(object state)
         {
+            // cleanup subprocess api keys every 60 seconds
+            if ((DateTime.UtcNow - lastCleanupTime).TotalSeconds > 60)
+            {
+                foreach (var key in SubprocessAuthorisation.SubprocessKeys.Keys.ToList())
+                {
+                    if (!ProcessQueue.QueueProcessor.QueueItems.Any(qi => qi.CorrelationId == key.ToString()))
+                    {
+                        SubprocessAuthorisation.SubprocessKeys.TryRemove(key, out _);
+                    }
+                }
+                lastCleanupTime = DateTime.UtcNow;
+            }
+
             // if background tasks are disabled, do not execute any tasks in the queue
             if (!Config.BackgroundTasksEnabled)
             {

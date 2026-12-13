@@ -25,6 +25,7 @@ if (cmdArgs.Contains("--version"))
 string serviceName = null;
 string reportingServerUrl = null;
 string correlationId = null;
+string apiKey = null;
 bool forceExecute = false;
 
 for (int i = 0; i < cmdArgs.Length; i++)
@@ -44,6 +45,10 @@ for (int i = 0; i < cmdArgs.Length; i++)
     else if (cmdArgs[i] == "--correlationid" && i + 1 < cmdArgs.Length)
     {
         correlationId = cmdArgs[i + 1];
+    }
+    else if (cmdArgs[i] == "--apikey" && i + 1 < cmdArgs.Length)
+    {
+        apiKey = cmdArgs[i + 1];
     }
     else if (cmdArgs[i] == "--force")
     {
@@ -74,6 +79,7 @@ if (string.IsNullOrEmpty(correlationId))
     correlationId = Guid.NewGuid().ToString();
 }
 CallContext.SetData("CorrelationId", correlationId);
+CallContext.SetData("ApiKey", apiKey);
 CallContext.SetData("CallingProcess", taskType.ToString());
 CallContext.SetData("CallingUser", "System");
 CallContext.SetData("ReportingServerUrl", reportingServerUrl);

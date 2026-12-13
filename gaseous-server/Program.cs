@@ -270,6 +270,10 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("Player", policy => policy.RequireRole("Player"));
 });
 
+// subprocess API key handling
+builder.Services.AddScoped<SubprocessAuthorisation.ISubprocessAuthorisationValidator, SubprocessAuthorisation.SubprocessAuthorisationValidator>();
+builder.Services.AddScoped<SubprocessAuthorisation.SubprocessAuthorisationAuthorizationFilter>();
+
 // add social authentication
 var authBuilder = builder.Services.AddAuthentication(o =>
     {
