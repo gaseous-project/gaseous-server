@@ -1,3 +1,5 @@
+using Authentication;
+
 namespace gaseous_server.Classes
 {
     public class QueueItemStatus
@@ -75,6 +77,14 @@ namespace gaseous_server.Classes
             var outProcessData = CallContext.GetData("OutProcess");
             if (CallingQueueItem != null && outProcessData != null && bool.TryParse(outProcessData.ToString(), out bool isOutProcess) && isOutProcess)
             {
+                // get the api key from the call context
+                var apiKeyData = CallContext.GetData("ApiKey");
+                Guid apiKey = Guid.Empty;
+                if (apiKeyData != null)
+                {
+                    Guid.TryParse(apiKeyData.ToString(), out apiKey);
+                }
+
                 // structure data for reporting server
                 Dictionary<string, string> data = new Dictionary<string, string>
                 {
@@ -83,13 +93,16 @@ namespace gaseous_server.Classes
                 };
 
                 string url = "";
+                string correlationId = "";
                 if (type == typeof(ProcessQueue.QueueProcessor.QueueItem))
                 {
                     url = $"/api/v1.1/BackgroundTasks/{((ProcessQueue.QueueProcessor.QueueItem)CallingQueueItem).CorrelationId}/";
+                    correlationId = ((ProcessQueue.QueueProcessor.QueueItem)CallingQueueItem).CorrelationId.ToString();
                 }
                 else if (type == typeof(ProcessQueue.QueueProcessor.QueueItem.SubTask))
                 {
                     url = $"/api/v1.1/BackgroundTasks/{((ProcessQueue.QueueProcessor.QueueItem.SubTask)CallingQueueItem).ParentCorrelationId}/SubTask/{((ProcessQueue.QueueProcessor.QueueItem.SubTask)CallingQueueItem).CorrelationId}/";
+                    correlationId = ((ProcessQueue.QueueProcessor.QueueItem.SubTask)CallingQueueItem).ParentCorrelationId.ToString();
                 }
 
                 string jsonOutput = Newtonsoft.Json.JsonConvert.SerializeObject(data);
@@ -104,6 +117,9 @@ namespace gaseous_server.Classes
                         {
                             using (var client = new System.Net.Http.HttpClient())
                             {
+                                client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderId, correlationId);
+                                client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderName, apiKey.ToString());
+
                                 var content = new System.Net.Http.StringContent(jsonOutput, System.Text.Encoding.UTF8, "application/json");
 
                                 string sendUrl = $"{reportingServerUrl}{url}";

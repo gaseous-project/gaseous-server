@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using System.Net;
+using static Authentication.SubprocessAuthorisation;
 
 namespace gaseous_server.Controllers
 {
@@ -65,6 +66,7 @@ namespace gaseous_server.Controllers
         [Route("{CorrelationId}/")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [SubprocessAuthorisation]
         public IActionResult UpdateStatus(string CorrelationId, [FromBody] Dictionary<string, string> UpdatedStatus)
         {
             var remoteIp = HttpContext.Connection.RemoteIpAddress;
@@ -73,17 +75,29 @@ namespace gaseous_server.Controllers
                 return Forbid();
             }
 
-            foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // get the queue item corresponding to the correlation ID
+            var queueItem = ProcessQueue.QueueProcessor.QueueItems.FirstOrDefault(qi => qi.CorrelationId == CorrelationId);
+            if (queueItem == null)
             {
-                if (qi.CorrelationId == CorrelationId)
-                {
-                    qi.CurrentState = UpdatedStatus.ContainsKey("CurrentState") ? UpdatedStatus["CurrentState"].ToString() : qi.CurrentState;
-                    qi.CurrentStateProgress = UpdatedStatus.ContainsKey("CurrentStateProgress") ? UpdatedStatus["CurrentStateProgress"].ToString() : qi.CurrentStateProgress;
-                    return Ok();
-                }
+                return NotFound();
             }
 
-            return NotFound();
+            // update the queue item with the new status
+            queueItem.CurrentState = UpdatedStatus.ContainsKey("CurrentState") ? UpdatedStatus["CurrentState"].ToString() : queueItem.CurrentState;
+            queueItem.CurrentStateProgress = UpdatedStatus.ContainsKey("CurrentStateProgress") ? UpdatedStatus["CurrentStateProgress"].ToString() : queueItem.CurrentStateProgress;
+            return Ok();
+
+            // foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // {
+            //     if (qi.CorrelationId == CorrelationId)
+            //     {
+            //         qi.CurrentState = UpdatedStatus.ContainsKey("CurrentState") ? UpdatedStatus["CurrentState"].ToString() : qi.CurrentState;
+            //         qi.CurrentStateProgress = UpdatedStatus.ContainsKey("CurrentStateProgress") ? UpdatedStatus["CurrentStateProgress"].ToString() : qi.CurrentStateProgress;
+            //         return Ok();
+            //     }
+            // }
+
+            // return NotFound();
         }
 
         /// <summary>
@@ -98,6 +112,7 @@ namespace gaseous_server.Controllers
         [Route("{CorrelationId}/SubTask/")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [SubprocessAuthorisation]
         public async Task<IActionResult> SubmitSubTask(string CorrelationId, [FromBody] Dictionary<string, object> SubTask)
         {
             var remoteIp = HttpContext.Connection.RemoteIpAddress;
@@ -106,6 +121,14 @@ namespace gaseous_server.Controllers
                 return Forbid();
             }
 
+            // get the queue item corresponding to the correlation ID
+            var queueItem = ProcessQueue.QueueProcessor.QueueItems.FirstOrDefault(qi => qi.CorrelationId == CorrelationId);
+            if (queueItem == null)
+            {
+                return NotFound();
+            }
+
+            // add the subtask to the queue item
             ProcessQueue.QueueItemSubTasks? subTaskType = SubTask.ContainsKey("TaskType") ? Enum.Parse<ProcessQueue.QueueItemSubTasks>(SubTask["TaskType"].ToString()) : null;
             if (subTaskType == null)
             {
@@ -117,16 +140,19 @@ namespace gaseous_server.Controllers
             bool removeWhenCompleted = SubTask.ContainsKey("RemoveWhenCompleted") ? bool.Parse(SubTask["RemoveWhenCompleted"].ToString()) : false;
             string correlationId = SubTask.ContainsKey("CorrelationId") ? SubTask["CorrelationId"].ToString() : "";
 
-            foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
-            {
-                if (qi.CorrelationId == CorrelationId)
-                {
-                    await qi.AddSubTask(subTaskType.Value, taskName, settings, removeWhenCompleted, correlationId);
-                    return Ok();
-                }
-            }
+            await queueItem.AddSubTask(subTaskType.Value, taskName, settings, removeWhenCompleted, correlationId);
+            return Ok();
 
-            return NotFound();
+            // foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // {
+            //     if (qi.CorrelationId == CorrelationId)
+            //     {
+            //         await qi.AddSubTask(subTaskType.Value, taskName, settings, removeWhenCompleted, correlationId);
+            //         return Ok();
+            //     }
+            // }
+
+            // return NotFound();
         }
 
         /// <summary>
@@ -142,6 +168,7 @@ namespace gaseous_server.Controllers
         [Route("{CorrelationId}/SubTask/{SubTaskId}/")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [SubprocessAuthorisation]
         public async Task<IActionResult> UpdateSubTask(string CorrelationId, string SubTaskId, [FromBody] Dictionary<string, string> UpdatedSubTask)
         {
             var remoteIp = HttpContext.Connection.RemoteIpAddress;
@@ -150,24 +177,43 @@ namespace gaseous_server.Controllers
                 return Forbid();
             }
 
-            foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // get the queue item corresponding to the correlation ID
+            var queueItem = ProcessQueue.QueueProcessor.QueueItems.FirstOrDefault(qi => qi.CorrelationId == CorrelationId);
+            if (queueItem == null)
             {
-                if (qi.CorrelationId == CorrelationId)
-                {
-                    if (qi.SubTasks != null)
-                    {
-                        ProcessQueue.QueueProcessor.QueueItem.SubTask? subTask = qi.SubTasks.FirstOrDefault(st => st.CorrelationId == SubTaskId);
-                        if (subTask != null)
-                        {
-                            subTask.CurrentState = UpdatedSubTask.ContainsKey("CurrentState") ? UpdatedSubTask["CurrentState"] : subTask.CurrentState;
-                            subTask.CurrentStateProgress = UpdatedSubTask.ContainsKey("CurrentStateProgress") ? UpdatedSubTask["CurrentStateProgress"] : subTask.CurrentStateProgress;
-                            return Ok();
-                        }
-                    }
-                }
+                return NotFound();
             }
 
-            return NotFound();
+            // get the subtask corresponding to the subtask ID
+            var subTask = queueItem.SubTasks?.FirstOrDefault(st => st.CorrelationId == SubTaskId);
+            if (subTask == null)
+            {
+                return NotFound();
+            }
+
+            // update the subtask with the new state and progress
+            subTask.CurrentState = UpdatedSubTask.ContainsKey("CurrentState") ? UpdatedSubTask["CurrentState"] : subTask.CurrentState;
+            subTask.CurrentStateProgress = UpdatedSubTask.ContainsKey("CurrentStateProgress") ? UpdatedSubTask["CurrentStateProgress"] : subTask.CurrentStateProgress;
+            return Ok();
+
+            // foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // {
+            //     if (qi.CorrelationId == CorrelationId)
+            //     {
+            //         if (qi.SubTasks != null)
+            //         {
+            //             ProcessQueue.QueueProcessor.QueueItem.SubTask? subTask = qi.SubTasks.FirstOrDefault(st => st.CorrelationId == SubTaskId);
+            //             if (subTask != null)
+            //             {
+            //                 subTask.CurrentState = UpdatedSubTask.ContainsKey("CurrentState") ? UpdatedSubTask["CurrentState"] : subTask.CurrentState;
+            //                 subTask.CurrentStateProgress = UpdatedSubTask.ContainsKey("CurrentStateProgress") ? UpdatedSubTask["CurrentStateProgress"] : subTask.CurrentStateProgress;
+            //                 return Ok();
+            //             }
+            //         }
+            //     }
+            // }
+            // 
+            // return NotFound();
         }
 
         [MapToApiVersion("1.0")]
@@ -176,6 +222,7 @@ namespace gaseous_server.Controllers
         [Route("{CorrelationId}/SubTask/")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [SubprocessAuthorisation]
         public IActionResult RemoveSubTask(string CorrelationId, string SubTaskId)
         {
             var remoteIp = HttpContext.Connection.RemoteIpAddress;
@@ -184,21 +231,40 @@ namespace gaseous_server.Controllers
                 return Forbid();
             }
 
-            foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // get the queue item corresponding to the correlation ID
+            var queueItem = ProcessQueue.QueueProcessor.QueueItems.FirstOrDefault(qi => qi.CorrelationId == CorrelationId);
+            if (queueItem == null)
             {
-                if (qi.CorrelationId == CorrelationId)
+                return NotFound();
+            }
+
+            // remove the subtask from the queue item
+            // if the queue item has subtasks, try to find and remove the subtask with the given SubTaskId
+            if (queueItem.SubTasks != null)
+            {
+                var subTask = queueItem.SubTasks.FirstOrDefault(st => st.CorrelationId == SubTaskId);
+                if (subTask != null)
                 {
-                    if (qi.SubTasks != null)
-                    {
-                        ProcessQueue.QueueProcessor.QueueItem.SubTask? subTask = qi.SubTasks.FirstOrDefault(st => st.CorrelationId == SubTaskId);
-                        if (subTask != null)
-                        {
-                            qi.SubTasks.Remove(subTask);
-                            return Ok();
-                        }
-                    }
+                    queueItem.SubTasks.Remove(subTask);
+                    return Ok();
                 }
             }
+
+            // foreach (ProcessQueue.QueueProcessor.QueueItem qi in ProcessQueue.QueueProcessor.QueueItems)
+            // {
+            //     if (qi.CorrelationId == CorrelationId)
+            //     {
+            //         if (qi.SubTasks != null)
+            //         {
+            //             ProcessQueue.QueueProcessor.QueueItem.SubTask? subTask = qi.SubTasks.FirstOrDefault(st => st.CorrelationId == SubTaskId);
+            //             if (subTask != null)
+            //             {
+            //                 qi.SubTasks.Remove(subTask);
+            //                 return Ok();
+            //             }
+            //         }
+            //     }
+            // }
 
             return NotFound();
         }

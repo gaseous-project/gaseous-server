@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Newtonsoft.Json;
 using NuGet.Common;
 using NuGet.Packaging;
+using Authentication;
 
 namespace gaseous_server.ProcessQueue
 {
@@ -184,8 +185,19 @@ namespace gaseous_server.ProcessQueue
                                 // send the data to the reporting server
                                 try
                                 {
+                                    // get the api key from the call context
+                                    var apiKeyData = CallContext.GetData("ApiKey");
+                                    Guid apiKey = Guid.Empty;
+                                    if (apiKeyData != null)
+                                    {
+                                        Guid.TryParse(apiKeyData.ToString(), out apiKey);
+                                    }
+
                                     using (var client = new System.Net.Http.HttpClient())
                                     {
+                                        client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderId, _CorrelationId);
+                                        client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderName, apiKey.ToString());
+
                                         var content = new System.Net.Http.StringContent(jsonOutput, System.Text.Encoding.UTF8, "application/json");
                                         var response = client.PostAsync($"{reportingServerUrl}/api/v1.1/BackgroundTasks/{_CorrelationId}/SubTask/", content).Result;
                                         if (!response.IsSuccessStatusCode)
@@ -438,8 +450,19 @@ Logging.LogMessage.queue_added_subtask,
                                         // send the data to the reporting server
                                         try
                                         {
+                                            // get the api key from the call context
+                                            var apiKeyData = CallContext.GetData("ApiKey");
+                                            Guid apiKey = Guid.Empty;
+                                            if (apiKeyData != null)
+                                            {
+                                                Guid.TryParse(apiKeyData.ToString(), out apiKey);
+                                            }
+
                                             using (var client = new System.Net.Http.HttpClient())
                                             {
+                                                client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderId, ParentCorrelationId);
+                                                client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderName, apiKey.ToString());
+
                                                 var response = client.DeleteAsync($"{reportingServerUrl}/api/v1.1/BackgroundTasks/{ParentCorrelationId}/SubTask/?SubTaskId={_CorrelationId}").Result;
                                                 if (!response.IsSuccessStatusCode)
                                                 {
@@ -703,11 +726,17 @@ Logging.LogMessage.queue_added_subtask,
                         if (isOutProcess == false && this.RunInProcess == false)
                         {
                             // if the task is configured to run out of process, but we're currently running in process, then we should launch a new instance of the process host to run the task, rather than running it in the current process
+
+                            // generate an api key for the subprocess
+                            Guid apiKey = Guid.NewGuid();
+                            SubprocessAuthorisation.SubprocessKeys[Guid.Parse(_CorrelationId)] = apiKey;
+
                             string[] args = new string[]
                             {
                                 "--service", _ItemType.ToString(),
                                 "--configpath", Config.ConfigurationPath,
                                 "--correlationid", _CorrelationId,
+                                "--apikey", apiKey.ToString(),
                                 "--reportingserver", $"http://localhost:{Config.LocalCommsPort}"
                             };
                             // if we're forcing the execution, add the force flag
@@ -732,8 +761,6 @@ Logging.LogMessage.queue_added_subtask,
                                     }
                                 };
 
-                                Console.WriteLine(string.Join(" ", args));
-
                                 process.Start();
                                 await process.WaitForExitAsync();
 
@@ -747,6 +774,15 @@ Logging.LogMessage.queue_added_subtask,
                                 Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.timered_event_error_occurred, null, ex);
                                 _LastResult = "";
                                 _LastError = ex.ToString();
+                            }
+
+                            // clear the api key for the subprocess
+                            SubprocessAuthorisation.SubprocessKeys.TryRemove(Guid.Parse(_CorrelationId), out _);
+                            // remove the api key from the subprocess keys dictionary
+                            var keyToRemove = SubprocessAuthorisation.SubprocessKeys.FirstOrDefault(x => x.Value == Guid.Parse(_CorrelationId)).Key;
+                            if (keyToRemove != Guid.Empty)
+                            {
+                                SubprocessAuthorisation.SubprocessKeys.TryRemove(keyToRemove, out _);
                             }
 
                             // clear all subtasks as they were executed in the out of process instance
