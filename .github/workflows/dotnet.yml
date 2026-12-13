@@ -8,10 +8,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  packages: write
+  packages: read
   contents: read
-  attestations: write
-  id-token: write
 
 jobs:
   build:
@@ -24,7 +22,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Sign in to Nuget
-        run: dotnet nuget add source --username michael-j-green --password ${{ secrets.NUGETKEY }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/gaseous-project/index.json"
+        run: dotnet nuget add source --username "$GITHUB_ACTOR" --password "$GITHUB_TOKEN" --store-password-in-clear-text --name github "https://nuget.pkg.github.com/gaseous-project/index.json"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Restore dependencies
         run: dotnet restore
       - name: Build server

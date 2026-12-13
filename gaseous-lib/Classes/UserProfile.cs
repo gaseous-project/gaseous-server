@@ -8,13 +8,12 @@ namespace gaseous_server.Classes
 {
     public class UserProfile
     {
-        static readonly Dictionary<string, string> supportedImages = new Dictionary<string, string>{
+        static readonly Dictionary<string, string> supportedImages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase){
             { ".png", "image/png" },
             { ".jpg", "image/jpeg" },
             { ".jpeg", "image/jpeg" },
             { ".gif", "image/gif" },
-            { ".bmp", "image/bmp" },
-            { ".svg", "image/svg+xml" }
+            { ".bmp", "image/bmp" }
         };
 
         public async Task<Models.UserProfile?> GetUserProfile(string UserId)
@@ -34,7 +33,8 @@ namespace gaseous_server.Classes
             }
 
             Models.UserProfile.ProfileImageItem? Avatar = null;
-            if (data.Rows[0]["AvatarExtension"] != DBNull.Value)
+            if (data.Rows[0]["AvatarExtension"] != DBNull.Value &&
+                !string.Equals(data.Rows[0]["AvatarExtension"].ToString(), ".svg", StringComparison.OrdinalIgnoreCase))
             {
                 Avatar = new Models.UserProfile.ProfileImageItem
                 {
@@ -45,7 +45,8 @@ namespace gaseous_server.Classes
             }
 
             Models.UserProfile.ProfileImageItem? ProfileBackground = null;
-            if (data.Rows[0]["ProfileBackgroundExtension"] != DBNull.Value)
+            if (data.Rows[0]["ProfileBackgroundExtension"] != DBNull.Value &&
+                !string.Equals(data.Rows[0]["ProfileBackgroundExtension"].ToString(), ".svg", StringComparison.OrdinalIgnoreCase))
             {
                 ProfileBackground = new Models.UserProfile.ProfileImageItem
                 {
@@ -114,12 +115,25 @@ namespace gaseous_server.Classes
             Background
         }
 
+        public static bool IsSupportedImage(string filename, byte[] bytes)
+        {
+            string extension = Path.GetExtension(filename);
+            return extension.ToLowerInvariant() switch
+            {
+                ".png" => bytes.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
+                ".jpg" or ".jpeg" => bytes.AsSpan().StartsWith(new byte[] { 255, 216, 255 }),
+                ".gif" => bytes.AsSpan().StartsWith("GIF87a"u8) || bytes.AsSpan().StartsWith("GIF89a"u8),
+                ".bmp" => bytes.AsSpan().StartsWith("BM"u8),
+                _ => false
+            };
+        }
+
         public async Task UpdateImage(ImageType imageType, string UserId, string InternalUserId, string Filename, byte[] bytes)
         {
             // check if it's a supported file type
-            if (!supportedImages.ContainsKey(Path.GetExtension(Filename).ToLower()))
+            if (!IsSupportedImage(Filename, bytes))
             {
-                throw new Exception("File type not supported");
+                throw new ArgumentException("Image type or content is not supported.", nameof(Filename));
             }
 
             string ByteFieldName;
@@ -190,12 +204,18 @@ namespace gaseous_server.Classes
                 return null;
             }
 
+            string? extension = data.Rows[0][ExtensionFieldName] as string;
+            if (string.IsNullOrEmpty(extension) || extension.Equals(".svg", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
             Models.ImageItem? image = new Models.ImageItem
             {
                 content = data.Rows[0][ByteFieldName] as byte[],
-                mimeType = supportedImages[data.Rows[0][ExtensionFieldName] as string],
+                mimeType = supportedImages[extension],
                 fileName = data.Rows[0][FileNameFieldName] as string,
-                extension = data.Rows[0][ExtensionFieldName] as string
+                extension = extension
             };
 
             return image;

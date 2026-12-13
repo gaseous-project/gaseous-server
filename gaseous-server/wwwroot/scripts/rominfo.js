@@ -17,7 +17,7 @@ class rominfodialog {
         await this.#fetchData(this, function (callingObject, data) {
             console.log(data);
             // populate the dialog with the rom information
-            callingObject.dialog.modalElement.querySelector('#modal-header-text').innerHTML = data.name;
+            callingObject.dialog.modalElement.querySelector('#modal-header-text').textContent = data.name;
             callingObject.dialog.modalElement.querySelector('#rominfo_library').innerHTML = data.library.name;
             callingObject.dialog.modalElement.querySelector('#rominfo_platform').innerHTML = data.platform;
             callingObject.dialog.modalElement.querySelector('#rominfo_size').innerHTML = formatBytes(data.size, 2);
@@ -29,7 +29,7 @@ class rominfodialog {
             callingObject.dialog.modalElement.querySelector('#rominfo_sha256').innerHTML = data.sha256 ? data.sha256 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
             callingObject.dialog.modalElement.querySelector('#rominfo_crc').innerHTML = data.crc ? data.crc : (window.lang ? window.lang.translate('generic.na') : 'N/A');
             callingObject.dialog.modalElement.querySelector('#rominfo_signaturematch').innerHTML = data.signatureSource;
-            callingObject.dialog.modalElement.querySelector('#rominfo_signaturetitle').innerHTML = data.signatureSourceGameTitle;
+            callingObject.dialog.modalElement.querySelector('#rominfo_signaturetitle').textContent = data.signatureSourceGameTitle;
 
             // let fixPlatformSelect = callingObject.dialog.modalElement.querySelector('#properties_fixplatform');
             // let fixGameSelect = callingObject.dialog.modalElement.querySelector('#properties_fixgame');
@@ -84,7 +84,7 @@ class rominfodialog {
                                 let zipRow = zipBody.insertRow();
                                 let zipCell1 = zipRow.insertCell();
                                 zipCell1.classList.add("romcell");
-                                zipCell1.innerHTML = zipContents[i].FilePath + '/' + zipContents[i].FileName;
+                                zipCell1.textContent = zipContents[i].FilePath + '/' + zipContents[i].FileName;
                                 let zipCell2 = zipRow.insertCell();
                                 zipCell2.classList.add("romcell");
                                 zipCell2.innerHTML = formatBytes(zipContents[i].Size, 2);

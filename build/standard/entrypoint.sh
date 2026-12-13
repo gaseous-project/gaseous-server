@@ -13,7 +13,10 @@ if id ${PUID} > /dev/null 2>&1; then
   fi
 else
   # User doesn't exist, create it
-  useradd -u ${PUID} -g ${PGID} -m gaseous -d /home/gaseous -G sudo
+  useradd -u ${PUID} -g ${PGID} -m gaseous -d /home/gaseous
+fi
+if id -nG gaseous | tr ' ' '\n' | grep -qx sudo; then
+  gpasswd -d gaseous sudo
 fi
 usermod -p "*" gaseous
 mkdir -p /home/gaseous/.aspnet

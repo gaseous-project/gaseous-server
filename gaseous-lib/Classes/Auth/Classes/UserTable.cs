@@ -94,8 +94,8 @@ namespace Authentication
                 user.PhoneNumberConfirmed = row["PhoneNumberConfirmed"] == "1" ? true : false;
                 user.NormalizedEmail = (string?)(string.IsNullOrEmpty((string?)row["NormalizedEmail"]) ? null : row["NormalizedEmail"]);
                 user.NormalizedUserName = (string?)(string.IsNullOrEmpty((string?)row["NormalizedUserName"]) ? null : row["NormalizedUserName"]);
-                user.LockoutEnabled = row["LockoutEnabled"] == "1" ? true : false;
-                user.LockoutEnd = string.IsNullOrEmpty((string?)row["LockoutEnd"]) ? DateTime.Now : DateTime.Parse((string?)row["LockoutEnd"]);
+                user.LockoutEnabled = row["LockoutEnabled"]?.ToString() is "1" or "True" or "true";
+                user.LockoutEnd = string.IsNullOrEmpty((string?)row["LockoutEnd"]) ? null : DateTime.SpecifyKind(DateTime.Parse((string)row["LockoutEnd"]), DateTimeKind.Utc);
                 user.AccessFailedCount = string.IsNullOrEmpty((string?)row["AccessFailedCount"]) ? 0 : int.Parse((string?)row["AccessFailedCount"]);
                 // Handle both "1"/"0" and "true"/"false" (case-insensitive) for TwoFactorEnabled
                 var twoFactorValue = row["TwoFactorEnabled"]?.ToString()?.ToLowerInvariant();
@@ -138,8 +138,8 @@ namespace Authentication
                 user.PhoneNumberConfirmed = row["PhoneNumberConfirmed"] == "1" ? true : false;
                 user.NormalizedEmail = (string?)(string.IsNullOrEmpty((string?)row["NormalizedEmail"]) ? null : row["NormalizedEmail"]);
                 user.NormalizedUserName = (string?)(string.IsNullOrEmpty((string?)row["NormalizedUserName"]) ? null : row["NormalizedUserName"]);
-                user.LockoutEnabled = row["LockoutEnabled"] == "1" ? true : false;
-                user.LockoutEnd = string.IsNullOrEmpty((string?)row["LockoutEnd"]) ? DateTime.Now : DateTime.Parse((string?)row["LockoutEnd"]);
+                user.LockoutEnabled = row["LockoutEnabled"]?.ToString() is "1" or "True" or "true";
+                user.LockoutEnd = string.IsNullOrEmpty((string?)row["LockoutEnd"]) ? null : DateTime.SpecifyKind(DateTime.Parse((string)row["LockoutEnd"]), DateTimeKind.Utc);
                 user.AccessFailedCount = string.IsNullOrEmpty((string?)row["AccessFailedCount"]) ? 0 : int.Parse((string?)row["AccessFailedCount"]);
                 // Handle both "1"/"0" and "true"/"false" (case-insensitive) for TwoFactorEnabled
                 var twoFactorValue = row["TwoFactorEnabled"]?.ToString()?.ToLowerInvariant();
@@ -173,8 +173,8 @@ namespace Authentication
                 user.PhoneNumberConfirmed = row["PhoneNumberConfirmed"] == "1" ? true : false;
                 user.NormalizedEmail = (string?)(string.IsNullOrEmpty((string?)row["NormalizedEmail"]) ? null : row["NormalizedEmail"]);
                 user.NormalizedUserName = (string?)(string.IsNullOrEmpty((string?)row["NormalizedUserName"]) ? null : row["NormalizedUserName"]);
-                user.LockoutEnabled = row["LockoutEnabled"] == "1" ? true : false;
-                user.LockoutEnd = string.IsNullOrEmpty((string?)row["LockoutEnd"]) ? DateTime.Now : DateTime.Parse((string?)row["LockoutEnd"]);
+                user.LockoutEnabled = row["LockoutEnabled"]?.ToString() is "1" or "True" or "true";
+                user.LockoutEnd = string.IsNullOrEmpty((string?)row["LockoutEnd"]) ? null : DateTime.SpecifyKind(DateTime.Parse((string)row["LockoutEnd"]), DateTimeKind.Utc);
                 user.AccessFailedCount = string.IsNullOrEmpty((string?)row["AccessFailedCount"]) ? 0 : int.Parse((string?)row["AccessFailedCount"]);
                 // Handle both "1"/"0" and "true"/"false" (case-insensitive) for TwoFactorEnabled
                 var twoFactorValue = row["TwoFactorEnabled"]?.ToString()?.ToLowerInvariant();
@@ -284,7 +284,7 @@ namespace Authentication
             parameters.Add("@normalizedusername", user.NormalizedUserName);
             parameters.Add("@accesscount", user.AccessFailedCount);
             parameters.Add("@lockoutenabled", user.LockoutEnabled);
-            parameters.Add("@lockoutenddate", user.LockoutEnd);
+            parameters.Add("@lockoutenddate", user.LockoutEnd?.UtcDateTime);
             parameters.Add("@twofactorenabled", user.TwoFactorEnabled);
 
             // set default security profile
@@ -342,7 +342,7 @@ namespace Authentication
             parameters.Add("@normalizedusername", user.NormalizedUserName);
             parameters.Add("@accesscount", user.AccessFailedCount);
             parameters.Add("@lockoutenabled", user.LockoutEnabled);
-            parameters.Add("@lockoutenddate", user.LockoutEnd);
+            parameters.Add("@lockoutenddate", user.LockoutEnd?.UtcDateTime);
             parameters.Add("@twofactorenabled", user.TwoFactorEnabled);
 
             // set the security profile

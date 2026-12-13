@@ -1107,21 +1107,48 @@ namespace gaseous_server.Classes
                     gameSlug = game.Name;
                 }
             }
-            string DestinationPath = Path.Combine(GameLibrary.GetDefaultLibrary.Path, platformSlug, gameSlug);
-            if (!Directory.Exists(DestinationPath))
-            {
-                Directory.CreateDirectory(DestinationPath);
-            }
-
             string safeRomName = Path.GetFileName(rom.Name);
             if (string.IsNullOrWhiteSpace(safeRomName))
             {
                 safeRomName = "Unknown.rom";
             }
 
-            string DestinationPathName = Path.Combine(DestinationPath, safeRomName);
+            string destination = GetContainedRomPath(GameLibrary.GetDefaultLibrary.Path, platformSlug, gameSlug, safeRomName);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            return destination;
+        }
 
-            return DestinationPathName;
+        public static string GetContainedRomPath(string libraryPath, string platform, string game, string filename)
+        {
+            foreach (string component in new[] { platform, game, filename })
+            {
+                if (string.IsNullOrWhiteSpace(component) || component is "." or ".." ||
+                    Path.IsPathRooted(component) || component.IndexOfAny(new[] { '/', '\\' }) >= 0)
+                {
+                    throw new InvalidOperationException("ROM destination contains an invalid path component.");
+                }
+            }
+
+            string root = Path.GetFullPath(libraryPath);
+            string destination = Path.GetFullPath(Path.Combine(root, platform, game, filename));
+            string prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+            StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (!destination.StartsWith(prefix, comparison))
+            {
+                throw new InvalidOperationException("ROM destination is outside the library root.");
+            }
+
+            string current = root;
+            foreach (string component in new[] { platform, game })
+            {
+                current = Path.Combine(current, component);
+                if (Directory.Exists(current) && File.GetAttributes(current).HasFlag(FileAttributes.ReparsePoint))
+                {
+                    throw new InvalidOperationException("ROM destination contains a symbolic link.");
+                }
+            }
+
+            return destination;
         }
 
         public static async Task<bool> MoveGameFile(long RomId, bool SourceIsExternal)

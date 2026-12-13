@@ -120,7 +120,7 @@ class UserEdit {
 
         // setup the dialog
         if (this.user.profileId == "00000000-0000-0000-0000-000000000000") {
-            this.dialog.modalElement.querySelector('#modal-header-text').innerHTML = this.user.emailAddress;
+            this.dialog.modalElement.querySelector('#modal-header-text').textContent = this.user.emailAddress;
         } else {
             await fetch("/api/v1.1/UserProfile/" + this.user.profileId, {
                 method: 'GET'
@@ -128,9 +128,9 @@ class UserEdit {
                 if (response.ok) {
                     let result = await response.json();
                     this.profile = result;
-                    this.dialog.modalElement.querySelector('#modal-header-text').innerHTML = this.profile.displayName + ' (' + this.user.emailAddress + ')';
+                    this.dialog.modalElement.querySelector('#modal-header-text').textContent = this.profile.displayName + ' (' + this.user.emailAddress + ')';
                 } else {
-                    this.dialog.modalElement.querySelector('#modal-header-text').innerHTML = this.user.emailAddress;
+                    this.dialog.modalElement.querySelector('#modal-header-text').textContent = this.user.emailAddress;
                 }
             });
         }

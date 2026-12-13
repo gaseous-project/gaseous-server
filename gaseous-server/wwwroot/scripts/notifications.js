@@ -871,7 +871,7 @@ function createNotificationPanelItem(importQueueItem) {
 
     const itemName = document.createElement('div');
     itemName.classList.add('notification_item_name');
-    itemName.innerHTML = importQueueItem.filename;
+    itemName.textContent = importQueueItem.filename;
     itemDiv.appendChild(itemName);
 
     const itemDate = document.createElement('div');

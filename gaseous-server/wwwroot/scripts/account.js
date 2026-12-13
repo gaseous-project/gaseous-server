@@ -42,7 +42,7 @@ class AccountWindow {
             let avatarBackgroundColor = intToRGB(hashCode(DisplayNamePreview.value));
             const imagePreview = document.querySelector('#avatar-preview');
             imagePreview.style.backgroundImage = "";
-            imagePreview.innerHTML = DisplayNamePreview.value[0].toUpperCase();
+            imagePreview.textContent = DisplayNamePreview.value[0].toUpperCase();
             imagePreview.style.backgroundColor = "#" + avatarBackgroundColor;
             profile_avatarUpload.value = "";
             AvatarPreviewChanged = true;
@@ -74,7 +74,7 @@ class AccountWindow {
             const imagePreview = document.querySelector('#avatar-preview');
             imagePreview.style.backgroundColor = "#" + avatarBackgroundColor;
             if (imagePreview.style.backgroundImage === "") {
-                imagePreview.innerHTML = DisplayNamePreview.value[0].toUpperCase();
+                imagePreview.textContent = DisplayNamePreview.value[0].toUpperCase();
             }
         });
 
@@ -120,7 +120,7 @@ class AccountWindow {
                     if (profile.avatar) {
                         this.AvatarPreview.style.backgroundImage = "url('/api/v1.1/UserProfile/" + userProfile.profileId + "/Avatar/" + profile.avatar.fileName + profile.avatar.extension + "')";
                     } else {
-                        this.AvatarPreview.innerHTML = profile.displayName[0].toUpperCase();
+                        this.AvatarPreview.textContent = profile.displayName[0].toUpperCase();
                     }
 
                     // background preview
@@ -638,7 +638,7 @@ class Avatar {
                         newAvatarImg.style = "background-image: url('/api/v1.1/UserProfile/" + callingObject.ProfileId + "/Avatar/" + profile.avatar.fileName + profile.avatar.extension + "'); height: " + callingObject.ElementHeight + "px; width: " + callingObject.ElementWidth + "px;";
                     } else {
                         newAvatarImg.classList.add('avatar-initials');
-                        newAvatarImg.innerHTML = profile.displayName[0].toUpperCase();
+                        newAvatarImg.textContent = profile.displayName[0].toUpperCase();
                         let backgroundColor = intToRGB(hashCode(profile.displayName));
                         newAvatarImg.style = "background-color: #" + backgroundColor + "; height: " + callingObject.ElementHeight + "px; width: " + callingObject.ElementWidth + "px;";
                     }
@@ -649,7 +649,7 @@ class Avatar {
                         // create a div to the right of the avatar to show the display name
                         let NameDiv = document.createElement('div');
                         NameDiv.classList.add('avatar-name');
-                        NameDiv.innerHTML = profile.displayName;
+                        NameDiv.textContent = profile.displayName;
                         callingObject.Avatar.appendChild(NameDiv);
                     }
                 }
@@ -765,12 +765,12 @@ class ProfileCard {
 
                     // update display name if different
                     if (callingObject.ProfileData.displayName !== profile.displayName || stillUpdateAnyway === true) {
-                        callingObject.DisplayName.innerHTML = profile.displayName;
+                        callingObject.DisplayName.textContent = profile.displayName;
                     }
 
                     // update quip if different
                     if (callingObject.ProfileData.quip !== profile.quip || stillUpdateAnyway === true) {
-                        callingObject.Quip.innerHTML = profile.quip;
+                        callingObject.Quip.textContent = profile.quip;
                     }
 
                     if (profile.nowPlaying) {
@@ -783,7 +783,7 @@ class ProfileCard {
                         }
                         callingObject.ProfileNowPlayingCover.style = "background-image: url(\"" + cardImage + "\");";
                         callingObject.ProfileNowPlayingBg.style = "background-image: url(\"" + cardImage + "\");";
-                        callingObject.ProfileNowPlayingTitle.innerHTML = profile.nowPlaying.game.name;
+                        callingObject.ProfileNowPlayingTitle.textContent = profile.nowPlaying.game.name;
                         callingObject.ProfileNowPlayingPlatform.innerHTML = profile.nowPlaying.platform.name;
                         if (profile.nowPlaying.duration === 1) {
                             callingObject.ProfileNowPlayingDuration.innerHTML = profile.nowPlaying.duration + " minute";

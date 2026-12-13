@@ -62,6 +62,7 @@ namespace gaseous_server.Controllers
         [MapToApiVersion("1.1")]
         [HttpPut]
         [ProducesResponseType(typeof(List<IFormFile>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [RequestSizeLimit(long.MaxValue)]
         [Consumes("multipart/form-data")]
         [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
@@ -81,6 +82,11 @@ namespace gaseous_server.Controllers
                 {
                     await file.CopyToAsync(ms);
                     byte[] fileBytes = ms.ToArray();
+
+                    if (!Classes.UserProfile.IsSupportedImage(file.FileName, fileBytes))
+                    {
+                        return BadRequest("Unsupported image type or content.");
+                    }
 
                     Classes.UserProfile userProfile = new Classes.UserProfile();
                     await userProfile.UpdateImage(ProfileImageType, UserId, user.Id, file.FileName, fileBytes);

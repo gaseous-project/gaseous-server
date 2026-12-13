@@ -14,6 +14,22 @@ namespace gaseous_server
 {
     public static class StartupInitializer
     {
+        public static async Task RepairFirstRunStatusAsync()
+        {
+            if (Config.FirstRunStatus != "0")
+            {
+                return;
+            }
+
+            var db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionString);
+            var administrators = await db.ExecuteCMDAsync(
+                "SELECT 1 FROM Users INNER JOIN UserRoles ON Users.Id = UserRoles.UserId INNER JOIN Roles ON UserRoles.RoleId = Roles.Id WHERE Roles.Name = 'Admin' LIMIT 1;");
+            if (administrators.Rows.Count > 0)
+            {
+                Config.SetSetting("FirstRunStatus", "1");
+            }
+        }
+
         public static async Task InitializeAsync(IServiceProvider services, CancellationToken stoppingToken)
         {
             try

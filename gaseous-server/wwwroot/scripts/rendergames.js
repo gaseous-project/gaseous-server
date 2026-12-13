@@ -203,7 +203,7 @@ class GameIcon {
                 gameBoxTitleBox.classList.add('game_tile_label_box_small');
                 gameBoxTitle.classList.add('game_tile_label_small');
             }
-            gameBoxTitle.innerHTML = data.name;
+            gameBoxTitle.textContent = data.name;
             gameBoxTitleBox.appendChild(gameBoxTitle);
 
             // add game tile subtitle
@@ -352,7 +352,7 @@ class WideGameIcon {
         if (data.name) {
             let titleOverlayText = document.createElement('div');
             titleOverlayText.classList.add('game_tile_wide_title');
-            titleOverlayText.innerHTML = data.name;
+            titleOverlayText.textContent = data.name;
             titleOverlay.appendChild(titleOverlayText);
         }
 
