@@ -460,7 +460,7 @@ Logging.LogMessage.queue_added_subtask,
 
                                             using (var client = new System.Net.Http.HttpClient())
                                             {
-                                                client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderId, _CorrelationId);
+                                                client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderId, ParentCorrelationId);
                                                 client.DefaultRequestHeaders.Add(SubprocessAuthorisation.ApiKeyHeaderName, apiKey.ToString());
 
                                                 var response = client.DeleteAsync($"{reportingServerUrl}/api/v1.1/BackgroundTasks/{ParentCorrelationId}/SubTask/?SubTaskId={_CorrelationId}").Result;
@@ -760,8 +760,6 @@ Logging.LogMessage.queue_added_subtask,
                                         CreateNoWindow = true
                                     }
                                 };
-
-                                Console.WriteLine(string.Join(" ", args));
 
                                 process.Start();
                                 await process.WaitForExitAsync();

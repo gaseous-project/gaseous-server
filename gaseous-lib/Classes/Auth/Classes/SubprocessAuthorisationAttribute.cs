@@ -51,13 +51,6 @@ namespace Authentication
 
             public void OnAuthorization(AuthorizationFilterContext context)
             {
-                // Check if the user is authenticated
-                // Escape early if the user is already authenticated
-                if (context.HttpContext.User?.Identity?.IsAuthenticated == true)
-                {
-                    return; // Authorized
-                }
-
                 // Retrieve the correlation ID from the request headers. If the header is missing or empty, correlationId will be null.
                 string? correlationId = context.HttpContext.Request.Headers.TryGetValue(ApiKeyHeaderId, out var correlationValue) ? correlationValue.FirstOrDefault() : null;
 
@@ -86,6 +79,13 @@ namespace Authentication
                 // Parse the correlation ID as a GUID. If parsing fails, return false.
                 Guid correlationIdGuid;
                 if (!Guid.TryParse(correlationId, out correlationIdGuid))
+                {
+                    return false;
+                }
+
+                // Check correlation ID matches the expected path in the url, marked by the {CorrelationId} token
+                var routeCorrelationId = context.HttpContext.Request.RouteValues["CorrelationId"]?.ToString();
+                if (routeCorrelationId == null || !Guid.TryParse(routeCorrelationId, out var routeCorrelationIdGuid) || routeCorrelationIdGuid != correlationIdGuid)
                 {
                     return false;
                 }
