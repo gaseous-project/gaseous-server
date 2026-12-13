@@ -416,27 +416,27 @@ if (Config.SocialAuthConfiguration.OIDCAuthEnabled)
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-app.UseSwagger();
-app.UseSwaggerUI(options =>
-    {
-        // options.SwaggerEndpoint($"/swagger/v1/swagger.json", "v1.0");
-        // options.SwaggerEndpoint($"/swagger/v1.1/swagger.json", "v1.1");
-
-        var descriptions = app.DescribeApiVersions();
-        foreach (var description in descriptions)
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
         {
-            if (description.IsDeprecated == false)
+            // options.SwaggerEndpoint($"/swagger/v1/swagger.json", "v1.0");
+            // options.SwaggerEndpoint($"/swagger/v1.1/swagger.json", "v1.1");
+
+            var descriptions = app.DescribeApiVersions();
+            foreach (var description in descriptions)
             {
-                var url = $"/swagger/{description.GroupName}/swagger.json";
-                var name = description.GroupName.ToUpperInvariant();
-                options.SwaggerEndpoint(url, name);
+                if (description.IsDeprecated == false)
+                {
+                    var url = $"/swagger/{description.GroupName}/swagger.json";
+                    var name = description.GroupName.ToUpperInvariant();
+                    options.SwaggerEndpoint(url, name);
+                }
             }
         }
-    }
-);
-//}
+    );
+}
 
 // Use the configured ForwardedHeadersOptions from DI (includes KnownProxies/Networks)
 app.UseForwardedHeaders();
