@@ -128,7 +128,7 @@ class Card {
     }
 
     SetHeader(Title, AlwaysVisible) {
-        this.cardHeader.innerHTML = Title;
+        this.cardHeader.textContent = Title;
 
         if (AlwaysVisible) {
             this.cardHeader.style.display = "block";
@@ -378,7 +378,7 @@ class GameCard {
         if (!usingClearLogo) {
             let gameName = this.card.cardBody.querySelector('#card-title');
             if (gameName) {
-                gameName.innerHTML = this.gameData.name;
+                gameName.textContent = this.gameData.name;
                 gameName.style.display = '';
             }
         }
@@ -770,7 +770,11 @@ class GameCard {
 
                     // set the button name
                     let mostRecentPlatformButton = this.card.cardBody.querySelector('#card-launchgame-text');
-                    mostRecentPlatformButton.innerHTML = mostRecentPlatform.metadataGameName + '<br />' + mostRecentPlatform.name;
+                    mostRecentPlatformButton.replaceChildren(
+                        document.createTextNode(mostRecentPlatform.metadataGameName),
+                        document.createElement('br'),
+                        document.createTextNode(mostRecentPlatform.name)
+                    );
 
                     mostRecentPlatformName.addEventListener('click', async (e) => {
                         e.stopPropagation();
@@ -1150,7 +1154,7 @@ class GameCardPlatformItem {
             // create the game item name
             let gameItemName = document.createElement('div');
             gameItemName.classList.add('card-platform-gamename');
-            gameItemName.innerHTML = element.metadataGameName;
+            gameItemName.textContent = element.metadataGameName;
             gameItem.appendChild(gameItemName);
 
             // create the game item user manual button
@@ -1692,14 +1696,12 @@ class GameCardRomList {
                                 this.LoadMediaGroups();
                             }, 5000);
                         } else {
-                            let labelText = '';
-                            element.roms.forEach(rom => {
-                                if (labelText.length > 0) {
-                                    labelText += '<br />';
+                            element.roms.forEach((rom, index) => {
+                                if (index > 0) {
+                                    romLabel.appendChild(document.createElement('br'));
                                 }
-                                labelText += rom.name;
+                                romLabel.appendChild(document.createTextNode(rom.name));
                             });
-                            romLabel.innerHTML = labelText;
                         }
 
                         // create the size label
@@ -1891,7 +1893,7 @@ class GameCardRomList {
                     // create the rom name
                     let romNameLabel = document.createElement('div');
                     romNameLabel.classList.add('card-romlist-name');
-                    romNameLabel.innerHTML = element.name;
+                    romNameLabel.textContent = element.name;
                     romName.appendChild(romNameLabel);
 
                     // create the rom size
@@ -2141,7 +2143,7 @@ class GameCardRomList {
         metadataModal.modalElement.classList.add('modal-metadataconfiguration');
 
         // set the title
-        metadataModal.modalElement.querySelector('#modal-header-text').innerHTML = window.lang.translate('card.metadata.mapping_title', [this.gamePlatformObject.metadataGameName]);
+        metadataModal.modalElement.querySelector('#modal-header-text').textContent = window.lang.translate('card.metadata.mapping_title', [this.gamePlatformObject.metadataGameName]);
 
         // set the content
         let metadataContent = metadataModal.modalElement.querySelector('#modal-body');
