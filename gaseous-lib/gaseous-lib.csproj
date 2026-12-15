@@ -38,8 +38,8 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.3" />
     <PackageReference Include="Microsoft.Build" Version="18.13.1" />
     <!-- Enable Windows Service hosting and EventLog logging when running on Windows -->
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Logging.EventLog" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.EventLog" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="Controllers\" />
