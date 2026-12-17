@@ -419,7 +419,8 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, "Error reconciling file system data: " + ex.Message);
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.games_filesystem_reconcile_failed, new[] { ex.Message }, ex);
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error reconciling file system data");
             }
         }
 
@@ -523,7 +524,8 @@ namespace gaseous_server.Controllers.v1_1
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(StatusCodes.Status500InternalServerError, "Error saving file system data: " + ex.Message);
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.games_filesystem_save_failed, new[] { ex.Message }, ex);
+                    return StatusCode(StatusCodes.Status500InternalServerError, "Error saving file system data");
                 }
 
                 return Ok("File system data uploaded successfully.");

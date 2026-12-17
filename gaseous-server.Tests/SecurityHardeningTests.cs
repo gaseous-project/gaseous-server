@@ -256,12 +256,18 @@ public class SecurityHardeningTests
     }
 
     [Theory]
-    [InlineData("192.0.2.10", false, "192.0.2.10")]
-    [InlineData("127.0.0.1", false, "198.51.100.4")]
-    [InlineData("192.0.2.10", true, "198.51.100.4")]
-    public async Task ForwardedHeaders_OnlyTrustKnownProxies(string remote, bool configureProxy, string expected)
+    // Untrusted remote: forwarded headers are never applied.
+    [InlineData("192.0.2.10", false, true, "192.0.2.10")]
+    // Trusted remote, untrusted header entry, RequireHeaderSymmetry (new default true): ignored.
+    [InlineData("192.0.2.10", true, true, "192.0.2.10")]
+    [InlineData("127.0.0.1", false, true, "127.0.0.1")]
+    // Symmetry explicitly disabled: untrusted header entries are applied (legacy behaviour).
+    [InlineData("192.0.2.10", true, false, "198.51.100.4")]
+    [InlineData("127.0.0.1", false, false, "198.51.100.4")]
+    public async Task ForwardedHeaders_OnlyTrustKnownProxies(string remote, bool configureProxy, bool requireSymmetry, string expected)
     {
         var proxy = new ReverseProxy();
+        proxy.RequireHeaderSymmetry = requireSymmetry;
         if (configureProxy) proxy.KnownProxies.Add(remote);
         var options = new ForwardedHeadersOptions();
         ForwardedProxy.Configure(options, proxy);
@@ -272,5 +278,34 @@ public class SecurityHardeningTests
         context.Request.Headers["X-Forwarded-For"] = "198.51.100.4";
         await middleware.Invoke(context);
         Assert.Equal(IPAddress.Parse(expected), context.Connection.RemoteIpAddress);
+    }
+
+    [Fact]
+    public async Task ForwardedHeaders_WildcardTrustedEntriesRejected()
+    {
+        var proxy = new ReverseProxy();
+        proxy.KnownProxies.Add("0.0.0.0");
+        proxy.KnownProxies.Add("::");
+        proxy.KnownNetworks.Add("0.0.0.0/0");
+        proxy.KnownNetworks.Add("::/0");
+        var options = new ForwardedHeadersOptions();
+        // Drop the default loopback trust entries so the assertions isolate the
+        // explicitly configured wildcards.
+        options.KnownProxies.Clear();
+        options.KnownNetworks.Clear();
+        ForwardedProxy.Configure(options, proxy);
+        // Wildcard entries are refused rather than trusted.
+        Assert.Empty(options.KnownProxies);
+        Assert.Empty(options.KnownNetworks);
+
+        // With the wildcards refused, an untrusted remote cannot have its
+        // X-Forwarded-For honoured.
+        var middleware = new ForwardedHeadersMiddleware(_ => Task.CompletedTask,
+            NullLoggerFactory.Instance, Options.Create(options));
+        var context = new DefaultHttpContext();
+        context.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+        context.Request.Headers["X-Forwarded-For"] = "198.51.100.4";
+        await middleware.Invoke(context);
+        Assert.Equal(IPAddress.Parse("192.0.2.10"), context.Connection.RemoteIpAddress);
     }
 }
