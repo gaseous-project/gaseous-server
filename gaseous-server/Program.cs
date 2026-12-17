@@ -181,20 +181,24 @@ builder.Services.AddApiVersioning(config =>
     setup.SubstituteApiVersionInUrl = true;
 });
 
-// set max upload size
+// set max upload size - bounded via config (configuration.json / maxuploadsize env var) so
+// uploads cannot exhaust disk/memory. Default 8192 MB covers the largest single ROM files.
+long maxRequestSizeBytes = (long)Config.MaxUploadSizeMB * 1024L * 1024L;
 builder.Services.Configure<IISServerOptions>(options =>
 {
-    options.MaxRequestBodySize = int.MaxValue;
+    options.MaxRequestBodySize = maxRequestSizeBytes;
 });
 builder.Services.Configure<KestrelServerOptions>(options =>
 {
-    options.Limits.MaxRequestBodySize = int.MaxValue;
+    options.Limits.MaxRequestBodySize = maxRequestSizeBytes;
 });
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.ValueLengthLimit = int.MaxValue;
-    options.MultipartBodyLengthLimit = int.MaxValue;
-    options.MultipartHeadersLengthLimit = int.MaxValue;
+    // all form field values in this API are small metadata (names, ids, dates, short descriptions)
+    options.ValueLengthLimit = 1024 * 1024;
+    options.MultipartBodyLengthLimit = maxRequestSizeBytes;
+    // multipart part headers are tiny; bound them too rather than leaving them unbounded
+    options.MultipartHeadersLengthLimit = 64 * 1024;
 });
 builder.Services.Configure<ForwardedHeadersOptions>(
     options => ForwardedProxy.Configure(options, Config.ReverseProxyConfiguration));

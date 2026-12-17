@@ -72,6 +72,29 @@ namespace gaseous_server.Classes
         /// </summary>
         public int ServerPort = _DefaultServerPort;
 
+        // Maximum request/upload body size in megabytes. Default 8192 (8 GB).
+        private static int _DefaultMaxUploadSizeMB
+        {
+            get
+            {
+                try
+                {
+                    var env = Environment.GetEnvironmentVariable("maxuploadsize");
+                    if (!string.IsNullOrWhiteSpace(env) && int.TryParse(env, out var mb) && mb > 0) return mb;
+                }
+                catch
+                {
+                    // errors can be ignored as we'll just return the default size if there's an issue with the environment variable
+                }
+                return 8192;
+            }
+        }
+
+        /// <summary>
+        /// The maximum request/upload body size in megabytes. This is used in the web server setup to bound all incoming request bodies (Kestrel/IIS request size and multipart form limits), so that uploads cannot exhaust disk/memory. The default value is 8192 (8 GB), which covers the largest single ROM files, and it can be overridden with the "maxuploadsize" environment variable or by changing the value in the config file.
+        /// </summary>
+        public int MaxUploadSizeMB = _DefaultMaxUploadSizeMB;
+
         private static string _ServerLanguage
         {
             get

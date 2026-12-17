@@ -440,8 +440,6 @@ namespace gaseous_server.Controllers.v1_1
         [HttpPost]
         [Route("{MetadataMapId}/roms/{RomId}/filesystem")]
         [Route("{MetadataMapId}/romgroup/{RomGroupId}/filesystem")]
-        [RequestSizeLimit(long.MaxValue)]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> GameFilesystemUpload(long MetadataMapId, long? RomId, long? RomGroupId, [FromForm] FileUploadModel fileData)
         {

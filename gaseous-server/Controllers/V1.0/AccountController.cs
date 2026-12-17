@@ -632,9 +632,9 @@ namespace gaseous_server.Controllers
 
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [RequestSizeLimit(long.MaxValue)]
+        [RequestSizeLimit(10 * 1024 * 1024)]
         [Consumes("multipart/form-data")]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 10 * 1024 * 1024, ValueLengthLimit = 10 * 1024 * 1024)]
         [Route("Avatar")]
         public async Task<IActionResult> UploadAvatar(IFormFile file)
         {
