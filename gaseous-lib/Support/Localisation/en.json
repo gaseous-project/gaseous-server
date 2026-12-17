@@ -1126,6 +1126,8 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Failed to pre-generate image cache variant for '{0}' at size '{1}': {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Unknown enum value \"{0}\" for enum \"{1}\". Using \"{2}\".",
         "PlatformsController.image_format_detection_failed": "An error occurred while determining the image format for the platform logo: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "An error occurred while retrieving the platform logo for platform ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "An error occurred while retrieving the platform logo for platform ID {0}: {1}",
+        "process.config": "Config",
+        "config.failed_to_secure_file": "Failed to restrict permissions on the configuration file '{0}'. The file contains secrets (database password, social/OIDC client secrets) - restrict access manually."
     }
 }

@@ -100,13 +100,13 @@ class NotificationManager {
         if (heading) {
             const noteMessageHeading = document.createElement('div');
             noteMessageHeading.className = 'notification_title';
-            noteMessageHeading.innerHTML = heading;
+            noteMessageHeading.textContent = heading;
             noteMessageBox.appendChild(noteMessageHeading);
         }
 
         const noteMessageBody = document.createElement('div');
         noteMessageBody.className = 'notification_message';
-        noteMessageBody.innerHTML = message;
+        noteMessageBody.textContent = message;
         noteMessageBox.appendChild(noteMessageBody);
 
         noteBox.appendChild(noteMessageBox);
@@ -688,7 +688,7 @@ class NotificationPanel {
 
                 const historyHeader = document.createElement('div');
                 historyHeader.classList.add('section-header');
-                historyHeader.innerHTML = historyItem.heading || (globalThis.lang ? globalThis.lang.translate('notifications.section.history.title') : 'Notification');
+                historyHeader.textContent = historyItem.heading || (globalThis.lang ? globalThis.lang.translate('notifications.section.history.title') : 'Notification');
                 historySection.appendChild(historyHeader);
 
                 const historyBody = document.createElement('div');
@@ -710,7 +710,7 @@ class NotificationPanel {
 
                 const itemMessage = document.createElement('div');
                 itemMessage.classList.add('notification_message');
-                itemMessage.innerHTML = historyItem.message;
+                itemMessage.textContent = historyItem.message;
                 historyBody.appendChild(itemMessage);
 
                 const itemDate = document.createElement('div');

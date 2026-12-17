@@ -236,7 +236,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     // swallow exceptions for individual search candidates to allow processing to continue for other candidates
                 }
@@ -539,9 +539,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                                 await StoreCacheValueWithRuntimeType(elementType, typedObj);
                                             }
                                         }
-                                        catch (Exception ex)
+                                        catch (Exception)
                                         {
-                                            Console.WriteLine($"Error caching {jsonPropName}: {ex.Message}");
+                                            // swallow exception
                                         }
                                     }
 
@@ -570,9 +570,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         int intValue = Convert.ToInt32(value);
                                         prop.SetValue(game, intValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting int property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(int[]))
@@ -586,9 +586,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                             prop.SetValue(game, intArrayValue);
                                         }
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting int array property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(uint) || prop.PropertyType == typeof(uint?))
@@ -599,9 +599,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         uint uintValue = Convert.ToUInt32(value);
                                         prop.SetValue(game, uintValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting int property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(long) || prop.PropertyType == typeof(long?))
@@ -612,9 +612,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         long longValue = Convert.ToInt64(value);
                                         prop.SetValue(game, longValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting long property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(ulong) || prop.PropertyType == typeof(ulong?))
@@ -625,9 +625,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         ulong ulongValue = Convert.ToUInt64(value);
                                         prop.SetValue(game, ulongValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting long property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(double) || prop.PropertyType == typeof(double?))
@@ -638,9 +638,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         double doubleValue = Convert.ToDouble(value);
                                         prop.SetValue(game, doubleValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting long property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType == typeof(float) || prop.PropertyType == typeof(float?))
@@ -651,9 +651,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         float floatValue = Convert.ToSingle(value);
                                         prop.SetValue(game, floatValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting long property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else if (prop.PropertyType.IsEnum)
@@ -663,9 +663,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         object? enumValue = Enum.Parse(prop.PropertyType, value.ToString() ?? string.Empty);
                                         prop.SetValue(game, enumValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting enum property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                                 else
@@ -676,9 +676,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders
                                         object? convertedValue = Convert.ChangeType(value, prop.PropertyType);
                                         prop.SetValue(game, convertedValue);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error converting property {jsonPropName}: {ex.Message}");
+                                        // swallow exception
                                     }
                                 }
                             }

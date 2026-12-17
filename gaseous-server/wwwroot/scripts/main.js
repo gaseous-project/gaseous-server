@@ -1,6 +1,18 @@
 ﻿// clear logo provider preference order
 var logoProviders = ["ScreenScraper", "TheGamesDb"];
 
+// Escape data-driven values (API responses, third-party metadata, user input)
+// before interpolating them into HTML strings. Prefer textContent or DOM
+// construction for plain-text assignments; use this only where markup is needed.
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
+
 function ajaxCall(endpoint, method, successFunction, errorFunction, body) {
     $.ajax({
 

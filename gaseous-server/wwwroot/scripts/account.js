@@ -170,7 +170,7 @@ class AccountWindow {
 
                     // show the recovery code count
                     this.twoFactorRecoveryCodes.style.display = '';
-                    this.twoFactorRecoveryCodes.innerHTML = window.lang.translate('accountmodal.recovery_codes_available_html', [status.recoveryCodesLeft]);
+                    this.twoFactorRecoveryCodes.innerHTML = window.lang.translate('accountmodal.recovery_codes_available_html', [escapeHtml(status.recoveryCodesLeft)]);
                     return "Enabled";
                 } else {
                     this.twoFactorButton_enable.style.display = '';
@@ -330,7 +330,7 @@ class AccountWindow {
                 // Show the raw secret key
                 const secretKeyContainer = document.getElementById('2fa-secret-key');
                 if (secretKeyContainer) {
-                    secretKeyContainer.innerHTML = window.lang.translate('accountmodal.secret_key_html', [normalizedSecret]);
+                    secretKeyContainer.innerHTML = window.lang.translate('accountmodal.secret_key_html', [escapeHtml(normalizedSecret)]);
                     secretKeyContainer.style.display = 'block';
                 }
 
@@ -784,11 +784,11 @@ class ProfileCard {
                         callingObject.ProfileNowPlayingCover.style = "background-image: url(\"" + cardImage + "\");";
                         callingObject.ProfileNowPlayingBg.style = "background-image: url(\"" + cardImage + "\");";
                         callingObject.ProfileNowPlayingTitle.textContent = profile.nowPlaying.game.name;
-                        callingObject.ProfileNowPlayingPlatform.innerHTML = profile.nowPlaying.platform.name;
+                        callingObject.ProfileNowPlayingPlatform.textContent = profile.nowPlaying.platform.name;
                         if (profile.nowPlaying.duration === 1) {
-                            callingObject.ProfileNowPlayingDuration.innerHTML = profile.nowPlaying.duration + " minute";
+                            callingObject.ProfileNowPlayingDuration.textContent = profile.nowPlaying.duration + " minute";
                         } else {
-                            callingObject.ProfileNowPlayingDuration.innerHTML = profile.nowPlaying.duration + " minutes";
+                            callingObject.ProfileNowPlayingDuration.textContent = profile.nowPlaying.duration + " minutes";
                         }
                         callingObject.ProfileNowPlayingBg.style.display = "";
                     } else {

@@ -132,6 +132,7 @@ namespace gaseous_server.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("Login2FA")]
+        [EnableRateLimiting(gaseous_server.LoginRateLimit.PolicyName)]
         public async Task<IActionResult> LoginTwoFactor(TwoFactorVerifyViewModel model)
         {
             if (!ModelState.IsValid)
@@ -159,6 +160,7 @@ namespace gaseous_server.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("LoginRecoveryCode")]
+        [EnableRateLimiting(gaseous_server.LoginRateLimit.PolicyName)]
         public async Task<IActionResult> LoginWithRecoveryCode(TwoFactorRecoveryViewModel model)
         {
             if (!ModelState.IsValid)

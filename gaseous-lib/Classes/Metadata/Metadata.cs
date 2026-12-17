@@ -196,7 +196,6 @@ namespace gaseous_server.Classes.Metadata
             var provider = MetadataProviders.FirstOrDefault(x => x.SourceType == SourceType);
             if (provider == null)
             {
-                Console.WriteLine("No metadata provider found for source type: " + SourceType);
                 throw new NoMetadataProvidersConfigured();
             }
 

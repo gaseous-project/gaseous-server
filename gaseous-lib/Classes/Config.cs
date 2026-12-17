@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Data;
 using System.Globalization;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Newtonsoft.Json;
 using gaseous_server.Classes.Metadata;
 using NuGet.Common;
@@ -317,7 +319,6 @@ namespace gaseous_server.Classes
                         // load environment variables if we're in a docker container
                         if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable("INDOCKER")) && Environment.GetEnvironmentVariable("INDOCKER") == "1")
                         {
-                            Console.WriteLine("Running in Docker - setting configuration from variables");
                             _config.DatabaseConfiguration.HostName = (string)Common.GetEnvVar("dbhost", _config.DatabaseConfiguration.HostName);
                             _config.DatabaseConfiguration.UserName = (string)Common.GetEnvVar("dbuser", _config.DatabaseConfiguration.UserName);
                             _config.DatabaseConfiguration.Password = (string)Common.GetEnvVar("dbpass", _config.DatabaseConfiguration.Password);
@@ -403,6 +404,53 @@ namespace gaseous_server.Classes
                 File.Move(ConfigurationFilePath, ConfigurationFilePath_Backup);
             }
             File.WriteAllText(ConfigurationFilePath, configRaw);
+
+            // config.json holds secrets (database password, social/OIDC client secrets):
+            // restrict access so other local users cannot read them.
+            if (OperatingSystem.IsWindows())
+            {
+                try
+                {
+                    // Windows ACL: block inherited permissions from the parent directory so a
+                    // permissive config folder cannot leak the secrets, then grant full control
+                    // only to the account running the server and local Administrators.
+                    FileSecurity fileSecurity = new FileSecurity();
+                    fileSecurity.SetAccessRuleProtection(true, false);
+                    fileSecurity.AddAccessRule(new FileSystemAccessRule(
+                        WindowsIdentity.GetCurrent().User,
+                        FileSystemRights.FullControl,
+                        InheritanceFlags.None,
+                        PropagationFlags.None,
+                        AccessControlType.Allow));
+                    fileSecurity.AddAccessRule(new FileSystemAccessRule(
+                        new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+                        FileSystemRights.FullControl,
+                        InheritanceFlags.None,
+                        PropagationFlags.None,
+                        AccessControlType.Allow));
+                    new FileInfo(ConfigurationFilePath).SetAccessControl(fileSecurity);
+                    if (File.Exists(ConfigurationFilePath_Backup))
+                    {
+                        new FileInfo(ConfigurationFilePath_Backup).SetAccessControl(fileSecurity);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Best-effort hardening: the config file was already written successfully,
+                    // so keep the server running even if the ACL couldn't be applied (e.g.
+                    // insufficient rights on the file or folder) - but raise it as Critical
+                    // so the operator knows the secrets are currently unprotected.
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.config_failed_to_secure_file, new string[] { ConfigurationFilePath }, ex);
+                }
+            }
+            else
+            {
+                File.SetUnixFileMode(ConfigurationFilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                if (File.Exists(ConfigurationFilePath_Backup))
+                {
+                    File.SetUnixFileMode(ConfigurationFilePath_Backup, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                }
+            }
         }
 
         private static Dictionary<string, object> AppSettings = new Dictionary<string, object>();

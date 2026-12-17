@@ -60,7 +60,7 @@ namespace gaseous_server.Classes
                 {
                     SendStatusToReportingServer(CallingQueueItem.GetType(), state, progress);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     // swallow the error
                 }
@@ -127,10 +127,9 @@ namespace gaseous_server.Classes
                                 var response = client.PutAsync(sendUrl, content).Result;
                             }
                         }
-                        catch (Exception ex)
+                        catch (Exception)
                         {
                             // swallow the error
-                            Console.WriteLine(ex.ToString());
                         }
                     }
                 }

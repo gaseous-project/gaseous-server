@@ -66,7 +66,6 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                             var body = new List<HasheousClient.Models.HashLookupModel>();
                             if (hash.ArchiveContents == null || hash.ArchiveContents.Count == 0)
                             {
-                                Console.WriteLine($"Searching using single file hash: {hash.FileName}");
                                 body.Add(new HasheousClient.Models.HashLookupModel
                                 {
                                     MD5 = hash.Hash.md5hash,
@@ -81,7 +80,6 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                             {
                                 foreach (ArchiveData archiveData in hash.MatchCandidates)
                                 {
-                                    Console.WriteLine($"Searching using scored archive file hash: {archiveData.FileName}");
                                     body.Add(new HasheousClient.Models.HashLookupModel
                                     {
                                         MD5 = archiveData.Hash.md5hash,
@@ -94,8 +92,6 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                                 do
                                 {
                                     HasheousResult = await SearchHasheous(sourceList, body);
-                                    Console.WriteLine($"Hasheous search attempt returned: {(HasheousResult != null ? "Success" : "No result")}");
-                                    Console.WriteLine($"Hasheous search attempt body count: {body.Count}");
 
                                     if (HasheousResult != null)
                                     {
@@ -112,7 +108,6 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
 
                             // // if no result, try removing an item from the match candidates list and searching again
                             // // build combinations of match candidates to search for, ensuring a minimum of 2 candidates are included in each search
-                            // Console.WriteLine($"Dropping match candidates and searching again if no result found.");
                             // if (HasheousResult == null && hash.MatchCandidates.Count > 2)
                             // {
                             //     for (int i = 0; i < hash.MatchCandidates.Count; i++)
@@ -123,7 +118,6 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                             //             body.Clear();
                             //             foreach (ArchiveData archiveData in reducedCandidates)
                             //             {
-                            //                 Console.WriteLine($"Searching using reduced scored archive file hash: {archiveData.FileName}");
                             //                 body.Add(new HasheousClient.Models.HashLookupModel
                             //                 {
                             //                     MD5 = archiveData.Hash.md5hash,
@@ -146,7 +140,6 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
                             if (HasheousResult == null)
                             {
                                 // fall back to full archive search
-                                Console.WriteLine($"Searching using full archive hash: {hash.FileName}");
                                 body.Clear();
                                 foreach (ArchiveData archiveData in hash.ArchiveContents)
                                 {
