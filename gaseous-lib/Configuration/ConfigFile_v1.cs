@@ -44,6 +44,11 @@ namespace gaseous_server.Classes
         /// </summary>
         public gaseous_server.Classes.Configuration.Models.Security.ReverseProxy ReverseProxyConfiguration = new gaseous_server.Classes.Configuration.Models.Security.ReverseProxy();
 
+        /// <summary>
+        /// The HTTPS configuration section of the config, containing settings related to serving the web server over HTTPS such as the HTTPS port, certificate paths and whether to redirect HTTP to HTTPS. This is used in the web server setup to configure Kestrel to listen over HTTPS. When the certificate is omitted entirely the server starts over HTTP only. It is loaded from the config file on initialization of this class, and can be overridden with environment variables when running in Docker for easy configuration without modifying the config file.
+        /// </summary>
+        public gaseous_server.Classes.Configuration.Models.Security.HttpsSettings HttpsConfiguration = new gaseous_server.Classes.Configuration.Models.Security.HttpsSettings();
+
         // Port the web server listens on (Kestrel). Default 5198.
         private static int _DefaultServerPort
         {

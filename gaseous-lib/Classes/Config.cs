@@ -181,6 +181,17 @@ namespace gaseous_server.Classes
         }
 
         /// <summary>
+        /// The HTTPS configuration section of the config, containing settings related to serving the web server over HTTPS such as the HTTPS port, certificate paths and whether to redirect HTTP to HTTPS. This is used in the web server setup to configure Kestrel to listen over HTTPS, and is loaded from the config file on initialization of this class. When the certificate is omitted entirely the server starts over HTTP only.
+        /// </summary>
+        public static gaseous_server.Classes.Configuration.Models.Security.HttpsSettings HttpsConfiguration
+        {
+            get
+            {
+                return _config.HttpsConfiguration;
+            }
+        }
+
+        /// <summary>
         /// The logging configuration section of the config, containing settings related to logging such as log levels, whether to log to file, and other related settings. This is used throughout the codebase wherever logging is needed, and is loaded from the config file on initialization of this class.
         /// </summary>
         public static string LogPath
@@ -359,6 +370,15 @@ namespace gaseous_server.Classes
                                     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                                     .ToList();
                             }
+
+                            // HTTPS configuration
+                            // Certificate omitted entirely = server runs HTTP-only; set httpscertificatepath (and httpsprivatekeypath for PEM) to enable HTTPS
+                            _config.HttpsConfiguration.Port = int.Parse((string)Common.GetEnvVar("httpsport", _config.HttpsConfiguration.Port.ToString()));
+                            _config.HttpsConfiguration.CertificatePath = (string)Common.GetEnvVar("httpscertificatepath", _config.HttpsConfiguration.CertificatePath);
+                            _config.HttpsConfiguration.PrivateKeyPath = (string)Common.GetEnvVar("httpsprivatekeypath", _config.HttpsConfiguration.PrivateKeyPath);
+                            _config.HttpsConfiguration.CertificatePassword = (string)Common.GetEnvVar("httpscertificatepassword", _config.HttpsConfiguration.CertificatePassword);
+                            _config.HttpsConfiguration.ChainPath = (string)Common.GetEnvVar("httpschainpath", _config.HttpsConfiguration.ChainPath);
+                            _config.HttpsConfiguration.RedirectHttp = bool.Parse((string)Common.GetEnvVar("httpsredirecthttp", _config.HttpsConfiguration.RedirectHttp.ToString()));
                         }
                     }
                     else

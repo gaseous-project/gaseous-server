@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Xunit;
 
 namespace gaseous_server.Tests;
@@ -113,6 +114,58 @@ public class SecurityHardeningTests
     public void HttpsSettings_RejectsMissingCertificate()
     {
         Assert.Throws<InvalidOperationException>(() => new HttpsSettings().LoadCertificate());
+    }
+
+    [Fact]
+    public void HttpsConfiguration_BindsFromConfigFile()
+    {
+        // HTTPS is configured through the shared config system (configuration.json),
+        // deserialized into ConfigFile with the same settings Config uses
+        // (NullValueHandling.Ignore + MissingMemberHandling.Ignore). This mirrors how
+        // Program.cs reads Config.HttpsConfiguration.
+        string json = """
+        {
+            "HttpsConfiguration": {
+                "Port": 6000,
+                "CertificatePath": "/certs/certificate.pem",
+                "PrivateKeyPath": "/certs/key.pem",
+                "CertificatePassword": "secret",
+                "RedirectHttp": true
+            }
+        }
+        """;
+        var serializerSettings = new JsonSerializerSettings
+        {
+            NullValueHandling = NullValueHandling.Ignore,
+            MissingMemberHandling = MissingMemberHandling.Ignore
+        };
+        var config = JsonConvert.DeserializeObject<ConfigFile>(json, serializerSettings);
+
+        var httpsSettings = config!.HttpsConfiguration;
+        Assert.Equal(6000, httpsSettings.Port);
+        Assert.Equal("/certs/certificate.pem", httpsSettings.CertificatePath);
+        Assert.Equal("/certs/key.pem", httpsSettings.PrivateKeyPath);
+        Assert.Equal("secret", httpsSettings.CertificatePassword);
+        Assert.True(httpsSettings.RedirectHttp);
+        Assert.True(httpsSettings.Enabled); // PEM certificate + private key path
+    }
+
+    [Fact]
+    public void ConfigFile_KeepsHttpsDefaultsWhenSectionMissing()
+    {
+        // Existing config files have no HttpsConfiguration section; deserialization must
+        // keep the default instance (port 5199, not configured -> HTTP-only) rather
+        // than nulling the section. This keeps the change backward-compatible.
+        var serializerSettings = new JsonSerializerSettings
+        {
+            NullValueHandling = NullValueHandling.Ignore,
+            MissingMemberHandling = MissingMemberHandling.Ignore
+        };
+        var config = JsonConvert.DeserializeObject<ConfigFile>("{}", serializerSettings);
+
+        Assert.NotNull(config!.HttpsConfiguration);
+        Assert.Equal(5199, config.HttpsConfiguration.Port);
+        Assert.False(config.HttpsConfiguration.Enabled); // no certificate configured
     }
 
     [Fact]
