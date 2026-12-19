@@ -8,11 +8,25 @@ let syncFileSystem = false;
 let returnToPage = getQueryString('returnto', 'string');
 console.log("Return to page before decoding: ", returnToPage);
 if (returnToPage) {
-    returnToPage = decodeURIComponent(returnToPage);
-    if (isSafeSameOrigin(returnToPage)) {
-        console.log("Return to page after decoding: ", returnToPage);
-    } else {
-        console.log("Return to page is not safe same-origin.");
+    try {
+        const decodedReturnToPage = decodeURIComponent(returnToPage);
+        const candidateUrl = new URL(decodedReturnToPage, window.location.origin);
+
+        // Only allow same-origin http(s) redirects and normalize to an app-local relative URL.
+        const isSafeRedirect =
+            (candidateUrl.protocol === 'http:' || candidateUrl.protocol === 'https:') &&
+            candidateUrl.origin === window.location.origin &&
+            candidateUrl.pathname.startsWith('/');
+
+        if (isSafeRedirect) {
+            returnToPage = candidateUrl.pathname + candidateUrl.search + candidateUrl.hash;
+            console.log("Return to page after decoding: ", returnToPage);
+        } else {
+            console.log("Return to page is not safe same-origin.");
+            returnToPage = null;
+        }
+    } catch (e) {
+        console.log("Return to page is invalid.");
         returnToPage = null;
     }
 }
