@@ -1147,7 +1147,7 @@ async function BuildLaunchLink(engine, core, platformId, gameId, romId, isMediaG
         }
     }
     if (!returnToPage) {
-        returnToPage = window.location.href;
+        returnToPage = isSafeSameOrigin(window.location.href) ? window.location.href : '/index.html';
     }
 
     // check if engine is valid
@@ -1298,7 +1298,7 @@ async function BuildGameLaunchLink(gamePlatformObject) {
 
     let isValid = true;
 
-    let returnToPage = window.location.href;
+    let returnToPage = isSafeSameOrigin(window.location.href) ? window.location.href : '/index.html';
 
     // set variables
     let engine = gamePlatformObject.emulatorConfiguration.emulatorType;
@@ -1441,7 +1441,8 @@ function isSafeSameOrigin(returnToPage) {
         // Ensure the protocol is http/https and the origin matches
         return (
             (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
-            parsedUrl.origin === window.location.origin
+            parsedUrl.origin === window.location.origin &&
+            (parsedUrl.pathname === '/' || parsedUrl.pathname.startsWith('/index.html'))
         );
     } catch (e) {
         // Invalid URL format
