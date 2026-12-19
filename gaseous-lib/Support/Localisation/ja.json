@@ -1129,6 +1129,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "サイズ {1} の画像キャッシュ バリアント \"{0}\" を事前生成できませんでした: {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "列挙型 \"{1}\" の値 \"{0}\" は不明です。\"{2}\" を使用します。",
         "PlatformsController.image_format_detection_failed": "プラットフォーム ロゴの画像形式を判定中にエラーが発生しました: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "プラットフォーム ID {0} のロゴを取得中にエラーが発生しました: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "プラットフォーム ID {0} のロゴを取得中にエラーが発生しました: {1}",
+        "https.disabled_http_only": "HTTPS が設定されていません。サーバーはプレーン HTTP のみで待ち受けています。",
+        "https.partial_configuration": "HTTPS は設定されていますが不完全です。PEM 証明書には秘密鍵のパスが必要です（または PKCS#12 の .pfx/.p12 証明書を使用してください）。",
+        "https.certificate_load_failed": "HTTPS 証明書を読み込めませんでした。",
+        "https.invalid_port": "HTTPS ポート '{0}' は無効か、HTTP およびローカル通信用ポートと競合しています。",
+        "process.config": "設定",
+        "config.failed_to_secure_file": "設定ファイル '{0}' の権限を制限できませんでした。このファイルには秘密情報（データベースパスワード、ソーシャル/OIDC クライアントの秘密）が含まれているため、手動でアクセスを制限してください。"
     }
 }

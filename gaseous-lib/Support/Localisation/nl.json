@@ -1130,6 +1130,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Afbeeldingcachevariant voor \"{0}\" met grootte \"{1}\" kan niet vooraf worden gegenereerd: {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Onbekende enumwaarde \"{0}\" voor \"{1}\". \"{2}\" wordt gebruikt.",
         "PlatformsController.image_format_detection_failed": "Fout bij bepalen van afbeeldingsformaat voor platformlogo: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Fout bij ophalen van platformlogo voor platform-ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Fout bij ophalen van platformlogo voor platform-ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS is niet geconfigureerd - de server luistert uitsluitend op gewoon HTTP.",
+        "https.partial_configuration": "HTTPS is geconfigureerd maar onvolledig - een PEM-certificaat vereist een pad naar een privésleutel (of gebruik een PKCS#12 .pfx/.p12-certificaat).",
+        "https.certificate_load_failed": "Het HTTPS-certificaat kon niet worden geladen.",
+        "https.invalid_port": "Poort '{0}' voor HTTPS is ongeldig of conflicteert met de poorten voor HTTP en lokale communicatie.",
+        "process.config": "Configuratie",
+        "config.failed_to_secure_file": "De machtigingen voor het configuratiebestand '{0}' konden niet worden beperkt. Het bestand bevat geheimen (databasewachtwoord en sociale/OIDC-clientgeheimen) - beperk de toegang handmatig."
     }
 }

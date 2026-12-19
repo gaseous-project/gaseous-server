@@ -1129,6 +1129,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "无法预生成大小为“{1}”的图像缓存变体“{0}”：{2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "枚举“{1}”的值“{0}”未知。将使用“{2}”。",
         "PlatformsController.image_format_detection_failed": "确定平台徽标图像格式时出错：{0}",
-        "PlatformsController.platform_logo_retrieval_failed": "获取平台 ID {0} 的徽标时出错：{1}"
+        "PlatformsController.platform_logo_retrieval_failed": "获取平台 ID {0} 的徽标时出错：{1}",
+        "https.disabled_http_only": "未配置 HTTPS — 服务器仅通过纯 HTTP 接收连接。",
+        "https.partial_configuration": "HTTPS 配置不完整——PEM 证书需要私钥路径（或使用 PKCS#12 格式的 .pfx/.p12 证书）。",
+        "https.certificate_load_failed": "HTTPS 证书加载失败。",
+        "https.invalid_port": "HTTPS 端口 '{0}' 无效，或与 HTTP 和本地通信端口冲突。",
+        "process.config": "配置",
+        "config.failed_to_secure_file": "无法限制配置文件 '{0}' 的权限。该文件包含机密信息（数据库密码、社交登录或 OIDC 客户端密钥），请手动限制访问权限。"
     }
 }

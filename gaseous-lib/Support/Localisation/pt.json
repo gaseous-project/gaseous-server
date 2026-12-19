@@ -1130,6 +1130,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Falha ao pré-gerar a variante da cache de imagem de \"{0}\" com o tamanho \"{1}\": {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Valor de enumeração desconhecido \"{0}\" para \"{1}\". Será usado \"{2}\".",
         "PlatformsController.image_format_detection_failed": "Erro ao determinar o formato da imagem do logótipo da plataforma: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Erro ao obter o logótipo da plataforma com ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Erro ao obter o logótipo da plataforma com ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS não está configurado - o servidor está a ouvir apenas HTTP sem encriptação.",
+        "https.partial_configuration": "HTTPS está configurado, mas de forma incompleta - um certificado PEM requer um caminho para a chave privada (ou utilize um certificado PKCS#12 .pfx/.p12).",
+        "https.certificate_load_failed": "Falha ao carregar o certificado HTTPS.",
+        "https.invalid_port": "A porta HTTPS '{0}' é inválida ou entra em conflito com as portas HTTP e de comunicação local.",
+        "process.config": "Configuração",
+        "config.failed_to_secure_file": "Não foi possível restringir as permissões do ficheiro de configuração '{0}'. O ficheiro contém segredos (palavra-passe da base de dados e segredos de clientes sociais/OIDC) - restrinja manualmente o acesso."
     }
 }

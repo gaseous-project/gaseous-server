@@ -1130,6 +1130,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Bildcache-Variante für \"{0}\" in Größe \"{1}\" konnte nicht vorab erstellt werden: {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Unbekannter Enum-Wert \"{0}\" für Enum \"{1}\". \"{2}\" wird verwendet.",
         "PlatformsController.image_format_detection_failed": "Fehler beim Ermitteln des Bildformats für das Plattformlogo: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Fehler beim Abrufen des Plattformlogos für Plattform-ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Fehler beim Abrufen des Plattformlogos für Plattform-ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS ist nicht konfiguriert – der Server lauscht nur auf einfachem HTTP.",
+        "https.partial_configuration": "HTTPS ist konfiguriert, aber unvollständig – ein PEM-Zertifikat benötigt einen privaten Schlüsselpfad (oder verwenden Sie ein PKCS#12-Zertifikat im .pfx/.p12-Format).",
+        "https.certificate_load_failed": "Das HTTPS-Zertifikat konnte nicht geladen werden.",
+        "https.invalid_port": "Der HTTPS-Port '{0}' ist ungültig oder steht in Konflikt mit den Ports für HTTP und lokale Kommunikation.",
+        "process.config": "Konfiguration",
+        "config.failed_to_secure_file": "Die Berechtigungen der Konfigurationsdatei '{0}' konnten nicht eingeschränkt werden. Die Datei enthält Geheimnisse (Datenbankpasswort, soziale/OIDC-Client-Geheimnisse) – schränken Sie den Zugriff manuell ein."
     }
 }
