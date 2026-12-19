@@ -3,4 +3,10 @@
     <div id='game'></div>
 </div>
 
-<script src='/emulators/EmulatorJS.js'></script>
+<script>
+    (function () {
+        const emulatorScript = document.createElement('script');
+        emulatorScript.src = '/emulators/EmulatorJS.js?v=' + AppVersion;
+        document.head.appendChild(emulatorScript);
+    })();
+</script>
