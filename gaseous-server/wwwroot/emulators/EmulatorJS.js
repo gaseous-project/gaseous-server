@@ -16,7 +16,7 @@ if (returnToPage) {
         const isSafeRedirect =
             (candidateUrl.protocol === 'http:' || candidateUrl.protocol === 'https:') &&
             candidateUrl.origin === window.location.origin &&
-            candidateUrl.pathname.startsWith('/');
+            (candidateUrl.pathname === '/' || candidateUrl.pathname.startsWith('/index.html'));
 
         if (isSafeRedirect) {
             returnToPage = candidateUrl.pathname + candidateUrl.search + candidateUrl.hash;
