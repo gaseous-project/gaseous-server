@@ -136,7 +136,7 @@ class UserEdit {
         }
 
         // setup general page
-        this.dialog.modalElement.querySelector('#user-id').innerHTML = this.user.id;
+        this.dialog.modalElement.querySelector('#user-id').textContent = this.user.id;
         let userProfileCard = new ProfileCard(this.user.profileId, true);
         if (this.user.lockoutEnabled === true) {
             this.dialog.modalElement.querySelector('#user-lockedout').innerHTML = window.lang?.translate('usereditmodal.status.locked') || 'Locked';
@@ -203,7 +203,7 @@ class UserEdit {
 
             let ageGroupLabel = document.createElement('label');
             ageGroupLabel.htmlFor = 'ageGroup_' + ageGroup;
-            ageGroupLabel.innerHTML = ageGroup;
+            ageGroupLabel.textContent = ageGroup;
             tCell.appendChild(ageGroupLabel);
 
             tRow.appendChild(tCell);
@@ -445,7 +445,7 @@ class UserEdit {
         for (const [key, value] of Object.entries(AgeRatingMappings.RatingBoards)) {
             let thRow = document.createElement('tr');
             let thCell = document.createElement('th');
-            thCell.innerHTML = value.Name;
+            thCell.textContent = value.Name;
             thRow.appendChild(thCell);
             ageRestrictionPolicyTable.appendChild(thRow);
 

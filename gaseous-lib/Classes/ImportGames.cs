@@ -299,7 +299,7 @@ namespace gaseous_server.Classes
                     _importStates.TryRemove(importState.SessionId, out _);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // this is fine - if we fail to remove old import states, it's not the end of the world, and we don't want to crash the application because of it
             }

@@ -387,7 +387,7 @@ class LogViewer {
                     callingProcessLabelDiv.innerHTML = window.lang.translate('logs.detail.calling_process_label');
                     callingProcessDiv.appendChild(callingProcessLabelDiv);
                     const callingProcessSpan = document.createElement('span');
-                    callingProcessSpan.innerHTML = ` ${logEntry.callingProcess}`;
+                    callingProcessSpan.textContent = ` ${logEntry.callingProcess}`;
                     callingProcessDiv.appendChild(callingProcessSpan);
                     detailRowDataCell.appendChild(callingProcessDiv);
 
@@ -396,7 +396,7 @@ class LogViewer {
                     userLabelDiv.innerHTML = window.lang.translate('logs.detail.initiated_by_user_label');
                     userDiv.appendChild(userLabelDiv);
                     const userSpan = document.createElement('span');
-                    userSpan.innerHTML = ` ${logEntry.callingUser || window.lang.translate('logs.detail.user_not_available')}`;
+                    userSpan.textContent = ` ${logEntry.callingUser || window.lang.translate('logs.detail.user_not_available')}`;
                     userDiv.appendChild(userSpan);
                     detailRowDataCell.appendChild(userDiv);
 
@@ -407,7 +407,7 @@ class LogViewer {
                     correlationIdDiv.appendChild(correlationIdLabelDiv);
                     const correlationIdSpan = document.createElement('span');
                     correlationIdSpan.classList.add('romlink');
-                    correlationIdSpan.innerHTML = `${logEntry.correlationId}`;
+                    correlationIdSpan.textContent = `${logEntry.correlationId}`;
                     correlationIdSpan.addEventListener('click', () => {
                         // navigate to logs page with correlation id filter
                         this.correlationIdInput.value = logEntry.correlationId;
@@ -421,10 +421,10 @@ class LogViewer {
                         for (const [key, value] of Object.entries(logEntry.additionalData)) {
                             const additionalDataDiv = document.createElement('p');
                             const additionalDataLabelDiv = document.createElement('strong');
-                            additionalDataLabelDiv.innerHTML = `${key}: `;
+                            additionalDataLabelDiv.textContent = `${key}: `;
                             additionalDataDiv.appendChild(additionalDataLabelDiv);
                             const additionalDataSpan = document.createElement('span');
-                            additionalDataSpan.innerHTML = `${value}`;
+                            additionalDataSpan.textContent = `${value}`;
                             if (key.toLowerCase() === 'subtaskcorrelationid') {
                                 additionalDataSpan.classList.add('romlink');
                                 additionalDataSpan.addEventListener('click', () => {

@@ -15,7 +15,17 @@ public static class ForwardedProxy
         foreach (var proxy in configuration.KnownProxies ?? new List<string>())
         {
             if (IPAddress.TryParse(proxy, out var address))
+            {
+                // Refuse wildcard addresses (0.0.0.0 / ::): trusting them would
+                // make X-Forwarded-For spoofable from any client, defeating the
+                // BackgroundTasks loopback check and rate-limit partitioning.
+                if (address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any))
+                {
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_rejected_wildcard_knownproxy_ip, new[] { proxy });
+                    continue;
+                }
                 options.KnownProxies.Add(address);
+            }
             else if (!string.IsNullOrWhiteSpace(proxy))
                 Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownproxy_ip, new[] { proxy });
         }
@@ -39,6 +49,13 @@ public static class ForwardedProxy
                 if (!int.TryParse(parts[1], out var prefixLength))
                 {
                     Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_invalid_knownnetwork_prefixlen, new[] { parts[1] });
+                    continue;
+                }
+                if (prefixLength <= 0)
+                {
+                    // A /0 network covers every address — refuse it as a wildcard
+                    // trust entry (see KnownProxies note above).
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.forwardedheaders_rejected_wildcard_knownnetwork, new[] { network });
                     continue;
                 }
                 options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(prefix, prefixLength));

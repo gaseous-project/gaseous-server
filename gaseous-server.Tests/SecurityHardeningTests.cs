@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
 using Xunit;
 
 namespace gaseous_server.Tests;
@@ -116,6 +117,58 @@ public class SecurityHardeningTests
     }
 
     [Fact]
+    public void HttpsConfiguration_BindsFromConfigFile()
+    {
+        // HTTPS is configured through the shared config system (configuration.json),
+        // deserialized into ConfigFile with the same settings Config uses
+        // (NullValueHandling.Ignore + MissingMemberHandling.Ignore). This mirrors how
+        // Program.cs reads Config.HttpsConfiguration.
+        string json = """
+        {
+            "HttpsConfiguration": {
+                "Port": 6000,
+                "CertificatePath": "/certs/certificate.pem",
+                "PrivateKeyPath": "/certs/key.pem",
+                "CertificatePassword": "secret",
+                "RedirectHttp": true
+            }
+        }
+        """;
+        var serializerSettings = new JsonSerializerSettings
+        {
+            NullValueHandling = NullValueHandling.Ignore,
+            MissingMemberHandling = MissingMemberHandling.Ignore
+        };
+        var config = JsonConvert.DeserializeObject<ConfigFile>(json, serializerSettings);
+
+        var httpsSettings = config!.HttpsConfiguration;
+        Assert.Equal(6000, httpsSettings.Port);
+        Assert.Equal("/certs/certificate.pem", httpsSettings.CertificatePath);
+        Assert.Equal("/certs/key.pem", httpsSettings.PrivateKeyPath);
+        Assert.Equal("secret", httpsSettings.CertificatePassword);
+        Assert.True(httpsSettings.RedirectHttp);
+        Assert.True(httpsSettings.Enabled); // PEM certificate + private key path
+    }
+
+    [Fact]
+    public void ConfigFile_KeepsHttpsDefaultsWhenSectionMissing()
+    {
+        // Existing config files have no HttpsConfiguration section; deserialization must
+        // keep the default instance (port 5199, not configured -> HTTP-only) rather
+        // than nulling the section. This keeps the change backward-compatible.
+        var serializerSettings = new JsonSerializerSettings
+        {
+            NullValueHandling = NullValueHandling.Ignore,
+            MissingMemberHandling = MissingMemberHandling.Ignore
+        };
+        var config = JsonConvert.DeserializeObject<ConfigFile>("{}", serializerSettings);
+
+        Assert.NotNull(config!.HttpsConfiguration);
+        Assert.Equal(5199, config.HttpsConfiguration.Port);
+        Assert.False(config.HttpsConfiguration.Enabled); // no certificate configured
+    }
+
+    [Fact]
     public async Task HttpsSettings_ServesRequestsWithConfiguredCertificate()
     {
         string directory = Path.Combine(Path.GetTempPath(), "gaseous-tls-test-" + Guid.NewGuid());
@@ -203,12 +256,18 @@ public class SecurityHardeningTests
     }
 
     [Theory]
-    [InlineData("192.0.2.10", false, "192.0.2.10")]
-    [InlineData("127.0.0.1", false, "198.51.100.4")]
-    [InlineData("192.0.2.10", true, "198.51.100.4")]
-    public async Task ForwardedHeaders_OnlyTrustKnownProxies(string remote, bool configureProxy, string expected)
+    // Untrusted remote: forwarded headers are never applied.
+    [InlineData("192.0.2.10", false, true, "192.0.2.10")]
+    // Trusted remote, untrusted header entry, RequireHeaderSymmetry (new default true): ignored.
+    [InlineData("192.0.2.10", true, true, "192.0.2.10")]
+    [InlineData("127.0.0.1", false, true, "127.0.0.1")]
+    // Symmetry explicitly disabled: untrusted header entries are applied (legacy behaviour).
+    [InlineData("192.0.2.10", true, false, "198.51.100.4")]
+    [InlineData("127.0.0.1", false, false, "198.51.100.4")]
+    public async Task ForwardedHeaders_OnlyTrustKnownProxies(string remote, bool configureProxy, bool requireSymmetry, string expected)
     {
         var proxy = new ReverseProxy();
+        proxy.RequireHeaderSymmetry = requireSymmetry;
         if (configureProxy) proxy.KnownProxies.Add(remote);
         var options = new ForwardedHeadersOptions();
         ForwardedProxy.Configure(options, proxy);
@@ -219,5 +278,34 @@ public class SecurityHardeningTests
         context.Request.Headers["X-Forwarded-For"] = "198.51.100.4";
         await middleware.Invoke(context);
         Assert.Equal(IPAddress.Parse(expected), context.Connection.RemoteIpAddress);
+    }
+
+    [Fact]
+    public async Task ForwardedHeaders_WildcardTrustedEntriesRejected()
+    {
+        var proxy = new ReverseProxy();
+        proxy.KnownProxies.Add("0.0.0.0");
+        proxy.KnownProxies.Add("::");
+        proxy.KnownNetworks.Add("0.0.0.0/0");
+        proxy.KnownNetworks.Add("::/0");
+        var options = new ForwardedHeadersOptions();
+        // Drop the default loopback trust entries so the assertions isolate the
+        // explicitly configured wildcards.
+        options.KnownProxies.Clear();
+        options.KnownNetworks.Clear();
+        ForwardedProxy.Configure(options, proxy);
+        // Wildcard entries are refused rather than trusted.
+        Assert.Empty(options.KnownProxies);
+        Assert.Empty(options.KnownNetworks);
+
+        // With the wildcards refused, an untrusted remote cannot have its
+        // X-Forwarded-For honoured.
+        var middleware = new ForwardedHeadersMiddleware(_ => Task.CompletedTask,
+            NullLoggerFactory.Instance, Options.Create(options));
+        var context = new DefaultHttpContext();
+        context.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+        context.Request.Headers["X-Forwarded-For"] = "198.51.100.4";
+        await middleware.Invoke(context);
+        Assert.Equal(IPAddress.Parse("192.0.2.10"), context.Connection.RemoteIpAddress);
     }
 }

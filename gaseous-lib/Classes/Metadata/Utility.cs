@@ -137,16 +137,13 @@ namespace gaseous_server.Classes.Metadata.Utility
                         }
 
                         // If the type does not match, we cannot change the column type in MySQL without dropping it first
-                        Console.WriteLine($"Column '{columnName}' in table '{tableName}' already exists with type '{existingType}', but expected type is '{columnType}'.");
                         string alterColumnQuery = $"ALTER TABLE `{databaseName}`.`{tableName}` MODIFY COLUMN `{columnName}` {columnType}";
-                        Console.WriteLine($"Executing query: {alterColumnQuery}");
                         try
                         {
                             db.ExecuteNonQuery(alterColumnQuery);
                         }
-                        catch (Exception ex)
+                        catch (Exception)
                         {
-                            Console.WriteLine($"Error altering column '{columnName}' in table '{tableName}': {ex.Message}");
                         }
                         continue; // Skip this column as we cannot change its type
                     }
@@ -155,7 +152,6 @@ namespace gaseous_server.Classes.Metadata.Utility
 
                 // Add the column to the table if it does not already exist
                 string addColumnQuery = $"ALTER TABLE `{databaseName}`.`{tableName}` ADD COLUMN IF NOT EXISTS `{columnName}` {columnType}";
-                Console.WriteLine($"Executing query: {addColumnQuery}");
                 db.ExecuteNonQuery(addColumnQuery);
             }
 
@@ -183,14 +179,12 @@ namespace gaseous_server.Classes.Metadata.Utility
                     {
                         // If the primary key fields do not match, we need to drop the primary key first
                         string dropPrimaryKeyQuery = $"ALTER TABLE `{databaseName}`.`{tableName}` DROP PRIMARY KEY";
-                        Console.WriteLine($"Executing query: {dropPrimaryKeyQuery}");
                         db.ExecuteNonQuery(dropPrimaryKeyQuery);
                     }
                 }
 
                 // Add the override ID as the primary key
                 string addPrimaryKeyQuery = $"ALTER TABLE `{databaseName}`.`{tableName}` ADD PRIMARY KEY ({overrideId})";
-                Console.WriteLine($"Executing query: {addPrimaryKeyQuery}");
                 db.ExecuteNonQuery(addPrimaryKeyQuery);
             }
 
@@ -208,7 +202,6 @@ namespace gaseous_server.Classes.Metadata.Utility
                         if (indexResult.Rows.Count == 0)
                         {
                             string createIndexQuery = $"CREATE INDEX `idx_{trimmedIndex}` ON `{databaseName}`.`{tableName}` (`{trimmedIndex}`)";
-                            Console.WriteLine($"Executing query: {createIndexQuery}");
                             db.ExecuteNonQuery(createIndexQuery);
                         }
                     }

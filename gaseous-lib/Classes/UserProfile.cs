@@ -75,9 +75,8 @@ namespace gaseous_server.Classes
                         Duration = Convert.ToInt64(nowPlayingData.Rows[0]["SessionLength"])
                     };
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
-                    Console.WriteLine(e.Message);
                 }
             }
 

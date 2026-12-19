@@ -713,6 +713,8 @@
         "forwardedheaders.invalid_knownnetwork": "KnownNetwork '{0}' non valido (CIDR atteso come 10.0.0.0/8) - salto",
         "forwardedheaders.invalid_knownnetwork_address": "Indirizzo KnownNetwork '{0}' non valido - salto",
         "forwardedheaders.invalid_knownnetwork_prefixlen": "Prefisso KnownNetwork '{0}' non valido - salto",
+        "forwardedheaders.rejected_wildcard_knownproxy_ip": "KnownProxy IP jolly '{0}' non ammesso - salto",
+        "forwardedheaders.rejected_wildcard_knownnetwork": "KnownNetwork jolly '{0}' (lunghezza prefisso 0) non ammesso - salto",
         "forwardedheaders.failed_add_knownnetwork": "Impossibile aggiungere KnownNetwork '{0}'",
         "startup.starting_server": "Avvio Gaseous Server {0}",
         "startup.waiting_for_database": "In attesa del database...",
@@ -965,6 +967,11 @@
         "contentmanager.file_not_found_attempting_delete_attachment": "File {0} non trovato tentando di eliminare allegato {1}.",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_failed": "Conversione ffmpeg GIF->MP4 fallita (uscita {0}): {1}",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_exception": "Eccezione conversione ffmpeg GIF->MP4: {0}",
+        "contentmanager.upload_exception": "Eccezione upload contenuto: {0}",
+        "contentmanager.operation_exception": "Eccezione Operazione content manager: {0}",
+        "games.filesystem_reconcile_failed": "Errore riconciliazione dati filesystem: {0}",
+        "games.filesystem_save_failed": "Errore salvataggio dati filesystem: {0}",
+        "agegroupmaps.download_failed": "Errore download mappa fasce d'età: {0}",
         "maintenance.removing_invalid_library_entries": "Rimozione voci libreria invalide",
         "maintenance.updating_rom_counts": "Aggiornamento conteggi ROM",
         "maintenance.removing_old_logs": "Rimozione log più vecchi di {0} giorni",
@@ -1123,6 +1130,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Impossibile generare in anticipo la variante della cache immagine di \"{0}\" alla dimensione \"{1}\": {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Valore enum sconosciuto \"{0}\" per \"{1}\". Verrà usato \"{2}\".",
         "PlatformsController.image_format_detection_failed": "Errore durante il rilevamento del formato immagine del logo della piattaforma: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Errore durante il recupero del logo della piattaforma con ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Errore durante il recupero del logo della piattaforma con ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS non è configurato: il server è in ascolto esclusivamente su HTTP semplice.",
+        "https.partial_configuration": "HTTPS è configurato ma incompleto: un certificato PEM richiede il percorso della chiave privata (oppure usare un certificato PKCS#12 .pfx/.p12).",
+        "https.certificate_load_failed": "Impossibile caricare il certificato HTTPS.",
+        "https.invalid_port": "La porta HTTPS '{0}' non è valida o è in conflitto con le porte HTTP e di comunicazione locale.",
+        "process.config": "Configurazione",
+        "config.failed_to_secure_file": "Impossibile limitare i permessi sul file di configurazione '{0}'. Il file contiene segreti (password del database e segreti dei client social/OIDC): limitare manualmente l'accesso."
     }
 }

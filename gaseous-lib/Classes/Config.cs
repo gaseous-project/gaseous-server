@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Data;
 using System.Globalization;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Newtonsoft.Json;
 using gaseous_server.Classes.Metadata;
 using NuGet.Common;
@@ -57,6 +59,15 @@ namespace gaseous_server.Classes
         {
             get { return _config.ServerPort; }
             set { _config.ServerPort = value; }
+        }
+
+        /// <summary>
+        /// The maximum request/upload body size in megabytes. Default 8192 (8 GB). Used by the web server setup to bound all incoming request bodies so that uploads cannot exhaust disk/memory. Can be overridden by setting the "maxuploadsize" environment variable or by changing the value in the config file. When running in a container, the environment variable will take precedence over the config file value to allow for easy configuration without needing to modify the config file.
+        /// </summary>
+        public static int MaxUploadSizeMB
+        {
+            get { return _config.MaxUploadSizeMB; }
+            set { _config.MaxUploadSizeMB = value; }
         }
 
         /// <summary>
@@ -175,6 +186,17 @@ namespace gaseous_server.Classes
             get
             {
                 return _config.ReverseProxyConfiguration;
+            }
+        }
+
+        /// <summary>
+        /// The HTTPS configuration section of the config, containing settings related to serving the web server over HTTPS such as the HTTPS port, certificate paths and whether to redirect HTTP to HTTPS. This is used in the web server setup to configure Kestrel to listen over HTTPS, and is loaded from the config file on initialization of this class. When the certificate is omitted entirely the server starts over HTTP only.
+        /// </summary>
+        public static gaseous_server.Classes.Configuration.Models.Security.HttpsSettings HttpsConfiguration
+        {
+            get
+            {
+                return _config.HttpsConfiguration;
             }
         }
 
@@ -317,7 +339,6 @@ namespace gaseous_server.Classes
                         // load environment variables if we're in a docker container
                         if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable("INDOCKER")) && Environment.GetEnvironmentVariable("INDOCKER") == "1")
                         {
-                            Console.WriteLine("Running in Docker - setting configuration from variables");
                             _config.DatabaseConfiguration.HostName = (string)Common.GetEnvVar("dbhost", _config.DatabaseConfiguration.HostName);
                             _config.DatabaseConfiguration.UserName = (string)Common.GetEnvVar("dbuser", _config.DatabaseConfiguration.UserName);
                             _config.DatabaseConfiguration.Password = (string)Common.GetEnvVar("dbpass", _config.DatabaseConfiguration.Password);
@@ -358,6 +379,15 @@ namespace gaseous_server.Classes
                                     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                                     .ToList();
                             }
+
+                            // HTTPS configuration
+                            // Certificate omitted entirely = server runs HTTP-only; set httpscertificatepath (and httpsprivatekeypath for PEM) to enable HTTPS
+                            _config.HttpsConfiguration.Port = int.Parse((string)Common.GetEnvVar("httpsport", _config.HttpsConfiguration.Port.ToString()));
+                            _config.HttpsConfiguration.CertificatePath = (string)Common.GetEnvVar("httpscertificatepath", _config.HttpsConfiguration.CertificatePath);
+                            _config.HttpsConfiguration.PrivateKeyPath = (string)Common.GetEnvVar("httpsprivatekeypath", _config.HttpsConfiguration.PrivateKeyPath);
+                            _config.HttpsConfiguration.CertificatePassword = (string)Common.GetEnvVar("httpscertificatepassword", _config.HttpsConfiguration.CertificatePassword);
+                            _config.HttpsConfiguration.ChainPath = (string)Common.GetEnvVar("httpschainpath", _config.HttpsConfiguration.ChainPath);
+                            _config.HttpsConfiguration.RedirectHttp = bool.Parse((string)Common.GetEnvVar("httpsredirecthttp", _config.HttpsConfiguration.RedirectHttp.ToString()));
                         }
                     }
                     else
@@ -403,6 +433,53 @@ namespace gaseous_server.Classes
                 File.Move(ConfigurationFilePath, ConfigurationFilePath_Backup);
             }
             File.WriteAllText(ConfigurationFilePath, configRaw);
+
+            // config.json holds secrets (database password, social/OIDC client secrets):
+            // restrict access so other local users cannot read them.
+            if (OperatingSystem.IsWindows())
+            {
+                try
+                {
+                    // Windows ACL: block inherited permissions from the parent directory so a
+                    // permissive config folder cannot leak the secrets, then grant full control
+                    // only to the account running the server and local Administrators.
+                    FileSecurity fileSecurity = new FileSecurity();
+                    fileSecurity.SetAccessRuleProtection(true, false);
+                    fileSecurity.AddAccessRule(new FileSystemAccessRule(
+                        WindowsIdentity.GetCurrent().User,
+                        FileSystemRights.FullControl,
+                        InheritanceFlags.None,
+                        PropagationFlags.None,
+                        AccessControlType.Allow));
+                    fileSecurity.AddAccessRule(new FileSystemAccessRule(
+                        new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null),
+                        FileSystemRights.FullControl,
+                        InheritanceFlags.None,
+                        PropagationFlags.None,
+                        AccessControlType.Allow));
+                    new FileInfo(ConfigurationFilePath).SetAccessControl(fileSecurity);
+                    if (File.Exists(ConfigurationFilePath_Backup))
+                    {
+                        new FileInfo(ConfigurationFilePath_Backup).SetAccessControl(fileSecurity);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Best-effort hardening: the config file was already written successfully,
+                    // so keep the server running even if the ACL couldn't be applied (e.g.
+                    // insufficient rights on the file or folder) - but raise it as Critical
+                    // so the operator knows the secrets are currently unprotected.
+                    Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.config_failed_to_secure_file, new string[] { ConfigurationFilePath }, ex);
+                }
+            }
+            else
+            {
+                File.SetUnixFileMode(ConfigurationFilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                if (File.Exists(ConfigurationFilePath_Backup))
+                {
+                    File.SetUnixFileMode(ConfigurationFilePath_Backup, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                }
+            }
         }
 
         private static Dictionary<string, object> AppSettings = new Dictionary<string, object>();

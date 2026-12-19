@@ -45,9 +45,7 @@ namespace gaseous_server.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin,Gamer")]
         [ProducesResponseType(typeof(List<IFormFile>), StatusCodes.Status200OK)]
-        [RequestSizeLimit(long.MaxValue)]
         [Consumes("multipart/form-data")]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
         /// <summary>
         /// Uploads a ROM file to the server.
         /// </summary>
