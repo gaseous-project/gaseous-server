@@ -1141,13 +1141,13 @@ async function BuildLaunchLink(engine, core, platformId, gameId, romId, isMediaG
 
     if (returnToPage) {
         returnToPage = decodeURIComponent(returnToPage);
-        if (!isSafeSameOrigin(returnToPage)) {
+        if (!isSafeReturnToPage(returnToPage)) {
             console.log("Return to page is not safe same-origin.");
             returnToPage = null;
         }
     }
     if (!returnToPage) {
-        returnToPage = isSafeSameOrigin(window.location.href) ? window.location.href : '/index.html';
+        returnToPage = isSafeReturnToPage(window.location.href) ? window.location.href : '/index.html';
     }
 
     // check if engine is valid
@@ -1298,7 +1298,7 @@ async function BuildGameLaunchLink(gamePlatformObject) {
 
     let isValid = true;
 
-    let returnToPage = isSafeSameOrigin(window.location.href) ? window.location.href : '/index.html';
+    let returnToPage = isSafeReturnToPage(window.location.href) ? window.location.href : '/index.html';
 
     // set variables
     let engine = gamePlatformObject.emulatorConfiguration.emulatorType;
@@ -1431,18 +1431,19 @@ async function BuildGameLaunchLink(gamePlatformObject) {
     return returnLink;
 }
 
-function isSafeSameOrigin(returnToPage) {
+function isSafeReturnToPage(returnToPage) {
     if (!returnToPage) return false;
 
     try {
         // Parse relative to the current origin
         const parsedUrl = new URL(returnToPage, window.location.origin);
 
-        // Ensure the protocol is http/https and the origin matches
+        // Avoid returning to the emulator, which would relaunch the game.
         return (
             (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
             parsedUrl.origin === window.location.origin &&
-            (parsedUrl.pathname === '/' || parsedUrl.pathname.startsWith('/index.html'))
+            (parsedUrl.pathname === '/' || parsedUrl.pathname === '/index.html') &&
+            parsedUrl.searchParams.get('page') !== 'emulator'
         );
     } catch (e) {
         // Invalid URL format

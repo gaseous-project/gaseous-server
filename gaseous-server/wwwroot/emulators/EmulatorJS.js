@@ -16,7 +16,8 @@ if (returnToPage) {
         const isSafeRedirect =
             (candidateUrl.protocol === 'http:' || candidateUrl.protocol === 'https:') &&
             candidateUrl.origin === window.location.origin &&
-            (candidateUrl.pathname === '/' || candidateUrl.pathname.startsWith('/index.html'));
+            (candidateUrl.pathname === '/' || candidateUrl.pathname === '/index.html') &&
+            candidateUrl.searchParams.get('page') !== 'emulator';
 
         if (isSafeRedirect) {
             returnToPage = candidateUrl.pathname + candidateUrl.search + candidateUrl.hash;
