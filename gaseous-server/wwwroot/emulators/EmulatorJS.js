@@ -389,10 +389,6 @@ window.EJS_onExit = async function (e) {
         setTimeout(() => {
             if (returnToPage) {
                 window.location.href = returnToPage;
-            } else if (history.length > 1) {
-                history.back();
-            } else if (document.referrer) {
-                window.location.href = document.referrer;
             } else {
                 window.location.href = '/';
             }
