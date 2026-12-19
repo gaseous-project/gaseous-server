@@ -279,7 +279,7 @@ class ModalButton {
                     break;
             }
         }
-        this.button.innerHTML = this.text;
+        this.button.textContent = this.text;
         let callback = this.callback;
         let callingObject = this.callingObject;
         this.button.addEventListener('click', function () {
@@ -414,7 +414,7 @@ class FileOpenFolderItem {
                 pathList['directories'].forEach((path) => {
                     let pathItem = document.createElement('div');
                     pathItem.classList.add('filepicker-path');
-                    pathItem.innerHTML = path.name;
+                    pathItem.textContent = path.name;
                     pathItem.addEventListener('click', async () => {
                         this.Item.querySelectorAll('.filepicker-path').forEach((path) => {
                             path.classList.remove('filepicker-path-selected');
@@ -431,7 +431,7 @@ class FileOpenFolderItem {
                         this.ParentObject.filePickerBox.append(fileOpenItem.Item);
                         fileOpenItem.Item.scrollIntoView();
 
-                        this.ParentObject.pathBox.innerHTML = path.path;
+                        this.ParentObject.pathBox.textContent = path.path;
                         this.ParentObject.SelectedPath = path.path;
                     });
                     item.appendChild(pathItem);
@@ -794,15 +794,17 @@ class ScreenshotDisplay {
                                 let videoItem = document.createElement('div');
                                 videoItem.id = 'video_' + video.id;
                                 videoItem.classList.add('screenshot-item');
-                                videoItem.innerHTML = `
-                                    <iframe
-                                        height="100%"
-                                        width="100%"
-                                        src="https://www.youtube.com/embed/${video.video_id}?autoplay=0&mute=0&controls=1"
-                                        frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen
-                                    </iframe>`
+                                if (/^[A-Za-z0-9_-]{11}$/.test(video.video_id)) {
+                                    // only embed valid YouTube video ids
+                                    const iframe = document.createElement('iframe');
+                                    iframe.height = '100%';
+                                    iframe.width = '100%';
+                                    iframe.src = 'https://www.youtube.com/embed/' + video.video_id + '?autoplay=0&mute=0&controls=1';
+                                    iframe.setAttribute('frameborder', '0');
+                                    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                                    iframe.setAttribute('allowfullscreen', '');
+                                    videoItem.appendChild(iframe);
+                                }
                                 this.scroller.appendChild(videoItem);
                             });
                         }

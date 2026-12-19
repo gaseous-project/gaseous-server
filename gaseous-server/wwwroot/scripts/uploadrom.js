@@ -188,7 +188,7 @@ class UploadItem {
     }
 
     #RenderStatus() {
-        this.statusLabel.innerHTML = UploadItem.StatusValues[this.Status] + (this.Message ? ' - ' + this.Message : '');
+        this.statusLabel.textContent = UploadItem.StatusValues[this.Status] + (this.Message ? ' - ' + this.Message : '');
         this.progressBar.classList.remove('uploaditemprogressinprogress');
         this.progressBar.classList.remove('uploaditemprogressincomplete');
         this.progressBar.classList.remove('uploaditemprogresswarning');

@@ -308,12 +308,12 @@ class GameCard {
         let cardAttribution = this.card.cardBody.querySelector('#card-metadataattribution');
         switch (this.gameData.metadataSource) {
             case "IGDB":
-                cardAttribution.innerHTML = `${window.lang.translate('card.game.data_provided_by', [this.gameData.metadataSource])} <a href="https://www.igdb.com/games/${this.gameData.slug}" class="romlink" target="_blank" rel="noopener noreferrer">${window.lang.translate('card.game.source_link_label')}</a>`;
+                cardAttribution.innerHTML = `${window.lang.translate('card.game.data_provided_by', [escapeHtml(this.gameData.metadataSource)])} <a href="https://www.igdb.com/games/${encodeURIComponent(this.gameData.slug)}" class="romlink" target="_blank" rel="noopener noreferrer">${window.lang.translate('card.game.source_link_label')}</a>`;
                 cardAttribution.style.display = '';
                 break;
 
             case "TheGamesDb":
-                cardAttribution.innerHTML = `${window.lang.translate('card.game.data_provided_by', [this.gameData.metadataSource])} <a href="https://thegamesdb.net/game.php?id=${this.gameData.id}" class="romlink" target="_blank" rel="noopener noreferrer">${window.lang.translate('card.game.source_link_label')}</a>`;
+                cardAttribution.innerHTML = `${window.lang.translate('card.game.data_provided_by', [escapeHtml(this.gameData.metadataSource)])} <a href="https://thegamesdb.net/game.php?id=${encodeURIComponent(this.gameData.id)}" class="romlink" target="_blank" rel="noopener noreferrer">${window.lang.translate('card.game.source_link_label')}</a>`;
                 cardAttribution.style.display = '';
                 break;
         }
@@ -463,7 +463,7 @@ class GameCard {
             let relDate = new Date(this.gameData.first_release_date);
             let year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(relDate);
             let releaseDate = this.card.cardBody.querySelector('#card-releasedate');
-            releaseDate.innerHTML = year;
+            releaseDate.textContent = year;
             releaseDate.alt = relDate;
             releaseDate.title = relDate;
             releaseDate.style.display = '';
@@ -541,7 +541,7 @@ class GameCard {
 
                     if (genres.length > 0) {
                         let genresLabel = this.card.cardBody.querySelector('#card-genres');
-                        genresLabel.innerHTML = genres.join(', ');
+                        genresLabel.textContent = genres.join(', ');
                         genresLabel.style.display = '';
                     }
                 }
@@ -566,7 +566,7 @@ class GameCard {
 
                     if (themes.length > 0) {
                         let themesLabel = this.card.cardBody.querySelector('#card-themes');
-                        themesLabel.innerHTML = themes.join(', ');
+                        themesLabel.textContent = themes.join(', ');
                         themesLabel.style.display = '';
                     }
                 }
@@ -591,9 +591,9 @@ class GameCard {
         let gameSummarySection = this.card.cardBody.querySelector('#card-summary-section');
         if (this.gameData.summary || this.gameData.storyline) {
             if (this.gameData.summary) {
-                gameSummary.innerHTML = this.gameData.summary.replaceAll("\n", "<br />");
+                gameSummary.innerHTML = escapeHtml(this.gameData.summary).replaceAll("\n", "<br />");
             } else {
-                gameSummary.innerHTML = this.gameData.storyLine.replaceAll("\n", "<br />");
+                gameSummary.innerHTML = escapeHtml(this.gameData.storyLine).replaceAll("\n", "<br />");
             }
             gameSummarySection.style.display = '';
 
@@ -936,7 +936,7 @@ class GameCard {
             if (key === "My Content") {
                 tab.innerHTML = `${window.lang.translate('card.screenshots.my_content_tab')}`;
             } else {
-                tab.innerHTML = key;
+                tab.textContent = key;
             }
             this.contentTabs.appendChild(tab);
 
@@ -1077,7 +1077,7 @@ class GameCardPlatformItem {
         let platformName = document.createElement('div');
         platformName.classList.add('section-header');
         platformName.classList.add('card-platform-name');
-        platformName.innerHTML = this.platformName;
+        platformName.textContent = this.platformName;
         platformItem.appendChild(platformName);
 
         // create the platform items container
@@ -1689,7 +1689,7 @@ class GameCardRomList {
                         romName.appendChild(romLabel);
 
                         if (element.status != "Completed" && element.status != "Error") {
-                            romLabel.innerHTML = element.status;
+                            romLabel.textContent = element.status;
 
                             // create a timeout to reload the media group list
                             setTimeout(() => {
@@ -2054,7 +2054,7 @@ class GameCardRomList {
 
                     let contentTableName = document.createElement('td');
                     contentTableName.classList.add('romcell');
-                    contentTableName.innerHTML = element.fileName + element.fileExtension;
+                    contentTableName.textContent = element.fileName + element.fileExtension;
                     contentTableRow.appendChild(contentTableName);
 
                     let contentTableSize = document.createElement('td');
@@ -2211,7 +2211,7 @@ class GameCardRomList {
         platformSelect.style.width = '100%';
         let platformSelectDefaultOption = document.createElement('option');
         platformSelectDefaultOption.value = this.gamePlatformObject.id;
-        platformSelectDefaultOption.innerHTML = this.gamePlatformObject.name;
+        platformSelectDefaultOption.textContent = this.gamePlatformObject.name;
         platformSelectDefaultOption.selected = true;
         platformSelect.appendChild(platformSelectDefaultOption);
 
@@ -2262,7 +2262,7 @@ class GameCardRomList {
             let itemSectionHeaderLabel = document.createElement('label');
             itemSectionHeaderLabel.htmlFor = 'platformMappingSource_' + element.sourceType;
             itemSectionHeaderLabel.style.marginLeft = '10px';
-            itemSectionHeaderLabel.innerHTML = element.sourceType;
+            itemSectionHeaderLabel.textContent = element.sourceType;
             itemSectionHeader.appendChild(itemSectionHeaderLabel);
 
             itemSection.appendChild(itemSectionHeader);
@@ -2352,7 +2352,18 @@ class GameCardRomList {
                             contentTableLinkRow.appendChild(contentTableLinkCellLabel);
 
                             let contentTableLinkCellLink = document.createElement('td');
-                            contentTableLinkCellLink.innerHTML = '<a href="' + element.link + '" target="_blank" rel="noopener noreferrer" class="romlink">' + element.link + '</a>';
+                            if (/^https?:\/\//i.test(element.link)) {
+                                // only link http/https metadata URLs; anything else renders as plain text
+                                let metadataLink = document.createElement('a');
+                                metadataLink.href = element.link;
+                                metadataLink.target = '_blank';
+                                metadataLink.rel = 'noopener noreferrer';
+                                metadataLink.className = 'romlink';
+                                metadataLink.textContent = element.link;
+                                contentTableLinkCellLink.appendChild(metadataLink);
+                            } else {
+                                contentTableLinkCellLink.textContent = element.link;
+                            }
                             contentTableLinkCellLink.colSpan = 3;
                             contentTableLinkRow.appendChild(contentTableLinkCellLink);
 
@@ -2918,7 +2929,13 @@ class SettingsCard {
 
             let legendLabel = document.createElement('div');
             legendLabel.className = 'legend_label';
-            legendLabel.innerHTML = '<strong>' + stat.platform + '</strong><br />' + formatBytes(stat.totalSize) + '<br />ROMs: ' + stat.romCount;
+            let legendPlatform = document.createElement('strong');
+            legendPlatform.textContent = stat.platform;
+            legendLabel.appendChild(legendPlatform);
+            legendLabel.appendChild(document.createElement('br'));
+            legendLabel.appendChild(document.createTextNode(formatBytes(stat.totalSize)));
+            legendLabel.appendChild(document.createElement('br'));
+            legendLabel.appendChild(document.createTextNode('ROMs: ' + stat.romCount));
 
             // event listeners
             legend.addEventListener('mouseenter', () => {
@@ -3469,7 +3486,7 @@ class SettingsCard {
 
                             case 'itemType':
                                 let itemTypeName = GetTaskFriendlyName(task.itemType, task.options);
-                                cell.innerHTML = itemTypeName;
+                                cell.textContent = itemTypeName;
                                 break;
 
                             case 'interval':
@@ -3565,9 +3582,9 @@ class SettingsCard {
 
                         if (task.currentStateProgress.includes(" of ")) {
                             let progressParts = task.currentStateProgress.split(" of ");
-                            runningCell.innerHTML = `<table style="width: 100%;"><tr><td style="width: 35%;padding-left: 10px; padding-right: 10px;">Running ${task.currentStateProgress}</td><td style="width: 65%; padding-left: 10px; padding-right: 10px;"><progress value="${progressParts[0]}" max="${progressParts[1]}" style="width: 100%;">${task.currentStateProgress}</progress></td></tr></table>`;
+                            runningCell.innerHTML = `<table style="width: 100%;"><tr><td style="width: 35%;padding-left: 10px; padding-right: 10px;">Running ${escapeHtml(task.currentStateProgress)}</td><td style="width: 65%; padding-left: 10px; padding-right: 10px;"><progress value="${escapeHtml(progressParts[0])}" max="${escapeHtml(progressParts[1])}" style="width: 100%;">${escapeHtml(task.currentStateProgress)}</progress></td></tr></table>`;
                         } else {
-                            runningCell.innerHTML = `<table style="width: 100%;"><tr><td style="padding-left: 10px; padding-right: 10px;">Running (${task.currentStateProgress})</td></tr></table>`;
+                            runningCell.innerHTML = `<table style="width: 100%;"><tr><td style="padding-left: 10px; padding-right: 10px;">Running (${escapeHtml(task.currentStateProgress)})</td></tr></table>`;
                         }
                         runningRow.appendChild(runningCell);
                         taskRow.appendChild(runningRow);
@@ -3991,7 +4008,7 @@ class SettingsCard {
                     header.classList.add('section-header');
 
                     let headerText = document.createElement('span');
-                    headerText.innerHTML = library.name;
+                    headerText.textContent = library.name;
                     header.appendChild(headerText);
 
                     let body = document.createElement('div');
@@ -4110,7 +4127,7 @@ class SettingsCard {
                     controlsCell.appendChild(scanButton);
 
                     let pathValueText = document.createElement('span');
-                    pathValueText.innerHTML = library.path;
+                    pathValueText.textContent = library.path;
                     pathValue.appendChild(pathValueText);
                     pathRow.appendChild(pathLabel);
                     pathRow.appendChild(pathValue);
@@ -4120,7 +4137,7 @@ class SettingsCard {
                     let platformLabel = document.createElement('td');
                     platformLabel.innerHTML = 'Default Platform';
                     let platformValue = document.createElement('td');
-                    platformValue.innerHTML = library.defaultPlatformName || 'n/a';
+                    platformValue.textContent = library.defaultPlatformName || 'n/a';
                     platformRow.appendChild(platformLabel);
                     platformRow.appendChild(platformValue);
 
@@ -4310,9 +4327,9 @@ class SettingsCard {
                     let userEmailCell = document.createElement('td');
                     userEmailCell.classList.add('romcell');
                     if (user.userName !== null && user.userName.length > 0 && user.userName !== user.emailAddress) {
-                        userEmailCell.innerHTML = user.userName;
+                        userEmailCell.textContent = user.userName;
                     } else {
-                        userEmailCell.innerHTML = user.emailAddress;
+                        userEmailCell.textContent = user.emailAddress;
                     }
                     userRow.appendChild(userEmailCell);
 

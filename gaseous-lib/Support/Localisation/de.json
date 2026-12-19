@@ -713,6 +713,8 @@
         "forwardedheaders.invalid_knownnetwork": "Ungültiges KnownNetwork '{0}' (erwartet CIDR wie 10.0.0.0/8) - wird übersprungen",
         "forwardedheaders.invalid_knownnetwork_address": "Ungültige KnownNetwork Adresse '{0}' - wird übersprungen",
         "forwardedheaders.invalid_knownnetwork_prefixlen": "Ungültige KnownNetwork Präfixlänge '{0}' - wird übersprungen",
+        "forwardedheaders.rejected_wildcard_knownproxy_ip": "Platzhalter-KnownProxy-IP '{0}' nicht erlaubt - wird übersprungen",
+        "forwardedheaders.rejected_wildcard_knownnetwork": "Platzhalter-KnownNetwork '{0}' (Präfixlänge 0) nicht erlaubt - wird übersprungen",
         "forwardedheaders.failed_add_knownnetwork": "Hinzufügen von KnownNetwork '{0}' fehlgeschlagen",
         "startup.starting_server": "Starte Gaseous Server {0}",
         "startup.waiting_for_database": "Warte auf Datenbank...",
@@ -965,6 +967,11 @@
         "contentmanager.file_not_found_attempting_delete_attachment": "Datei {0} nicht gefunden beim Versuch Anhang {1} zu löschen.",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_failed": "ffmpeg GIF->MP4 Konvertierung fehlgeschlagen (Exit {0}): {1}",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_exception": "ffmpeg GIF->MP4 Konvertierung Ausnahme: {0}",
+        "contentmanager.upload_exception": "Content-Upload-Ausnahme: {0}",
+        "contentmanager.operation_exception": "Ausnahme bei Content-Manager-Operation: {0}",
+        "games.filesystem_reconcile_failed": "Fehler beim Abgleichen der Dateisystemdaten: {0}",
+        "games.filesystem_save_failed": "Fehler beim Speichern der Dateisystemdaten: {0}",
+        "agegroupmaps.download_failed": "Fehler beim Herunterladen der Altersgruppen-Karte: {0}",
         "maintenance.removing_invalid_library_entries": "Entferne Einträge aus Bibliothek mit ungültiger ID",
         "maintenance.updating_rom_counts": "Aktualisiere ROM-Zählungen",
         "maintenance.removing_old_logs": "Entferne Protokolle älter als {0} Tage",
@@ -1123,6 +1130,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Bildcache-Variante für \"{0}\" in Größe \"{1}\" konnte nicht vorab erstellt werden: {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Unbekannter Enum-Wert \"{0}\" für Enum \"{1}\". \"{2}\" wird verwendet.",
         "PlatformsController.image_format_detection_failed": "Fehler beim Ermitteln des Bildformats für das Plattformlogo: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Fehler beim Abrufen des Plattformlogos für Plattform-ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Fehler beim Abrufen des Plattformlogos für Plattform-ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS ist nicht konfiguriert – der Server lauscht nur auf einfachem HTTP.",
+        "https.partial_configuration": "HTTPS ist konfiguriert, aber unvollständig – ein PEM-Zertifikat benötigt einen privaten Schlüsselpfad (oder verwenden Sie ein PKCS#12-Zertifikat im .pfx/.p12-Format).",
+        "https.certificate_load_failed": "Das HTTPS-Zertifikat konnte nicht geladen werden.",
+        "https.invalid_port": "Der HTTPS-Port '{0}' ist ungültig oder steht in Konflikt mit den Ports für HTTP und lokale Kommunikation.",
+        "process.config": "Konfiguration",
+        "config.failed_to_secure_file": "Die Berechtigungen der Konfigurationsdatei '{0}' konnten nicht eingeschränkt werden. Die Datei enthält Geheimnisse (Datenbankpasswort, soziale/OIDC-Client-Geheimnisse) – schränken Sie den Zugriff manuell ein."
     }
 }

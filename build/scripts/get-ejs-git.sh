@@ -6,12 +6,19 @@ REPO_URL="https://github.com/EmulatorJS/EmulatorJS.git"
 SUBREPO_DIR="gaseous-server/wwwroot/emulators/EmulatorJS"
 REPO_DIR="./$SUBREPO_DIR"
 
-TARGET_BRANCH="main" # Default target branch
+# Pinned EmulatorJS version: the submodule checkout stays pinned to the commit
+# recorded in this repo's git index. Cores are fetched from the matching
+# versioned CDN path (https://cdn.emulatorjs.org/<version>/data/cores/).
+# To deliberately upgrade both: set FORCE_EJS_REFRESH=1 (bumps the submodule
+# to the latest main), update EJS_VERSION below, and commit the new gitlink.
+TARGET_BRANCH="main" # branch used only for the deliberate FORCE_EJS_REFRESH bump
 
-# Recursively mirror all core files from the CDN into the local cores directory.
+EJS_VERSION="${EJS_VERSION:-4.2.3}"
+
+# Recursively mirror all core files from the versioned CDN path into the local cores directory.
 # This will overwrite existing files but will not delete extra local files.
 # If you want a clean sync, delete the destination directory first.
-CORES_URL="https://cdn.emulatorjs.org/nightly/data/cores/"
+CORES_URL="${CORES_URL:-https://cdn.emulatorjs.org/$EJS_VERSION/data/cores/}"
 DEST_DIR="./gaseous-server/wwwroot/emulators/EmulatorJS/data/cores"
 
 # Set FORCE_EJS_REFRESH=1 to force a full refresh even if cores already exist.
@@ -30,9 +37,13 @@ if [ "$FORCE_EJS_REFRESH" = "1" ]; then
 fi
 
 # Refresh submodule only when we actually need to download/update assets.
-git submodule update --init --recursive --remote --force "$SUBREPO_DIR"
-git submodule set-branch --branch "$TARGET_BRANCH" "$SUBREPO_DIR"
-git submodule update --init --recursive --remote --force "$SUBREPO_DIR"
+# Default: check out the commit pinned in this repo (no --remote/--force).
+# FORCE_EJS_REFRESH=1: deliberate bump to the latest $TARGET_BRANCH.
+if [ "$FORCE_EJS_REFRESH" = "1" ]; then
+	git submodule update --init --recursive --remote --force "$SUBREPO_DIR"
+else
+	git submodule update --init --recursive "$SUBREPO_DIR"
+fi
 
 mkdir -p "$DEST_DIR"
 
@@ -40,7 +51,7 @@ mkdir -p "$DEST_DIR"
 # -r        : recursive
 # -np       : no parent (stay within cores/)
 # -nH       : don't create host directory
-# --cut-dirs=3 : strip 'nightly/data/cores' from path so deeper structure starts at cores root
+# --cut-dirs=3 : strip '<version>/data/cores' from path so deeper structure starts at cores root
 # -R "index.html*" : skip auto-generated index listings
 # -P DEST_DIR : set destination prefix
 # Existing files are overwritten by default.

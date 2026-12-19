@@ -390,9 +390,7 @@ namespace gaseous_server.Controllers.v1_1
         [Authorize]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [RequestSizeLimit(long.MaxValue)]
         [Consumes("multipart/form-data")]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
         [Route("Upload")]
         public async Task<ActionResult> UploadStateDataAsync(IFormFile file, long RomId = 0, bool IsMediaGroup = false)
         {

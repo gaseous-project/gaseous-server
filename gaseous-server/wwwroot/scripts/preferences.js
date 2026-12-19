@@ -251,7 +251,7 @@ class PreferencesWindow {
 
             let classificationName = document.createElement('div');
             classificationName.classList.add("listboxselector-item-name");
-            classificationName.innerHTML = value.Name;
+            classificationName.textContent = value.Name;
             classificationItemBox.appendChild(classificationName);
 
             let classificationIcons = document.createElement('div');

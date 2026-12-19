@@ -27,13 +27,44 @@ using System.Security.Cryptography.X509Certificates;
 
 // set up server
 var builder = WebApplication.CreateBuilder(args);
-var httpsSettings = builder.Configuration.GetSection("Https").Get<HttpsSettings>() ?? new HttpsSettings();
-(X509Certificate2 Certificate, X509Certificate2Collection Chain)? httpsCertificate =
-    httpsSettings.Enabled ? httpsSettings.LoadCertificate() : null;
-if (httpsSettings.Enabled && (httpsSettings.Port <= 0 || httpsSettings.Port > 65535 ||
-    httpsSettings.Port == Config.ServerPort || httpsSettings.Port == Config.LocalCommsPort))
+var httpsSettings = Config.HttpsConfiguration;
+
+// HTTPS counts as configured when a certificate path is provided. A configured HTTPS must be
+// complete and load cleanly, otherwise startup is aborted with a logged error. When HTTPS is
+// not configured the server runs on plain HTTP only and a warning is logged.
+bool httpsConfigured = !string.IsNullOrWhiteSpace(httpsSettings.CertificatePath);
+(X509Certificate2 Certificate, X509Certificate2Collection Chain)? httpsCertificate = null;
+
+if (httpsConfigured)
 {
-    throw new InvalidOperationException("The HTTPS port must be valid and distinct from the HTTP and local communication ports.");
+    if (!httpsSettings.Enabled)
+    {
+        // Partially configured: a PEM certificate without a private key path.
+        Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.https_partial_configuration);
+        throw new InvalidOperationException("HTTPS is configured but incomplete - a PEM certificate requires a private key path (or use a PKCS#12 .pfx/.p12 certificate).");
+    }
+
+    try
+    {
+        httpsCertificate = httpsSettings.LoadCertificate();
+    }
+    catch (Exception ex)
+    {
+        Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.https_certificate_load_failed, null, ex);
+        throw;
+    }
+
+    if (httpsSettings.Port <= 0 || httpsSettings.Port > 65535 ||
+        httpsSettings.Port == Config.ServerPort || httpsSettings.Port == Config.LocalCommsPort)
+    {
+        Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.https_invalid_port, new[] { httpsSettings.Port.ToString() });
+        throw new InvalidOperationException("The HTTPS port must be valid and distinct from the HTTP and local communication ports.");
+    }
+}
+else
+{
+    // HTTPS not configured - serve plain HTTP only.
+    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.https_disabled_http_only);
 }
 
 // Enable Windows Service support when running on Windows as a service
@@ -150,20 +181,24 @@ builder.Services.AddApiVersioning(config =>
     setup.SubstituteApiVersionInUrl = true;
 });
 
-// set max upload size
+// set max upload size - bounded via config (configuration.json / maxuploadsize env var) so
+// uploads cannot exhaust disk/memory. Default 8192 MB covers the largest single ROM files.
+long maxRequestSizeBytes = (long)Config.MaxUploadSizeMB * 1024L * 1024L;
 builder.Services.Configure<IISServerOptions>(options =>
 {
-    options.MaxRequestBodySize = int.MaxValue;
+    options.MaxRequestBodySize = maxRequestSizeBytes;
 });
 builder.Services.Configure<KestrelServerOptions>(options =>
 {
-    options.Limits.MaxRequestBodySize = int.MaxValue;
+    options.Limits.MaxRequestBodySize = maxRequestSizeBytes;
 });
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.ValueLengthLimit = int.MaxValue;
-    options.MultipartBodyLengthLimit = int.MaxValue;
-    options.MultipartHeadersLengthLimit = int.MaxValue;
+    // all form field values in this API are small metadata (names, ids, dates, short descriptions)
+    options.ValueLengthLimit = 1024 * 1024;
+    options.MultipartBodyLengthLimit = maxRequestSizeBytes;
+    // multipart part headers are tiny; bound them too rather than leaving them unbounded
+    options.MultipartHeadersLengthLimit = 64 * 1024;
 });
 builder.Services.Configure<ForwardedHeadersOptions>(
     options => ForwardedProxy.Configure(options, Config.ReverseProxyConfiguration));

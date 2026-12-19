@@ -177,7 +177,10 @@ namespace gaseous_server.Classes.Content
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Content validation failed: " + ex.Message, ex);
+                // Typed exception: the message is library-authored validation text
+                // safe to surface to clients; the arbitrary inner exception stays
+                // for server-side logging only.
+                throw new ContentValidationException("Content validation failed: " + ex.Message, ex);
             }
 
             var contentTypeConfig = ContentConfigurations[contentType];

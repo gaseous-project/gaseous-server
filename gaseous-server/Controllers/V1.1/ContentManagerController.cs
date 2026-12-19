@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
+using gaseous_server.Classes.Content;
 using static gaseous_server.Classes.Content.ContentManager;
 
 namespace gaseous_server.Controllers.v1_1
@@ -79,14 +80,16 @@ namespace gaseous_server.Controllers.v1_1
                 long attachmentId = await AddMetadataItemContent(metadataid, model, user);
                 return Ok(new { Message = $"{model.ContentType.ToString()} uploaded successfully", AttachmentId = attachmentId });
             }
+            catch (ContentValidationException ex)
+            {
+                // Library-authored validation message; safe to surface to the client.
+                return StatusCode(StatusCodes.Status415UnsupportedMediaType, ex.Message);
+            }
             catch (InvalidOperationException ex)
             {
-                // map validation failures to 415 if they originate from content validation
-                if (ex.Message.StartsWith("Content validation failed", StringComparison.OrdinalIgnoreCase))
-                {
-                    return StatusCode(StatusCodes.Status415UnsupportedMediaType, ex.Message);
-                }
-                return BadRequest(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_upload_exception, new[] { ex.Message }, ex);
+                return BadRequest("Content upload failed");
             }
         }
 
@@ -150,13 +153,16 @@ namespace gaseous_server.Controllers.v1_1
                 long attachmentId = await AddMetadataItemContent(metadataid, model, user);
                 return Ok(new { Message = $"{model.ContentType.ToString()} uploaded successfully", AttachmentId = attachmentId });
             }
+            catch (ContentValidationException ex)
+            {
+                // Library-authored validation message; safe to surface to the client.
+                return StatusCode(StatusCodes.Status415UnsupportedMediaType, ex.Message);
+            }
             catch (InvalidOperationException ex)
             {
-                if (ex.Message.StartsWith("Content validation failed", StringComparison.OrdinalIgnoreCase))
-                {
-                    return StatusCode(StatusCodes.Status415UnsupportedMediaType, ex.Message);
-                }
-                return BadRequest(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_upload_exception, new[] { ex.Message }, ex);
+                return BadRequest("Content upload failed");
             }
         }
 
@@ -211,13 +217,16 @@ namespace gaseous_server.Controllers.v1_1
                     long attachmentId = await AddMetadataItemContent(metadataid, model, user);
                     results.Add(new { File = file.FileName, AttachmentId = attachmentId, ContentType = model.ContentType.ToString() });
                 }
+                catch (ContentValidationException ex)
+                {
+                    // Library-authored validation message; safe to surface to the client.
+                    return StatusCode(StatusCodes.Status415UnsupportedMediaType, $"File '{file.FileName}': {ex.Message}");
+                }
                 catch (InvalidOperationException ex)
                 {
-                    if (ex.Message.StartsWith("Content validation failed", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return StatusCode(StatusCodes.Status415UnsupportedMediaType, $"File '{file.FileName}': {ex.Message}");
-                    }
-                    return BadRequest($"File '{file.FileName}' failed: {ex.Message}");
+                    // Never echo exception details to clients; log them instead.
+                    Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_upload_exception, new[] { ex.Message }, ex);
+                    return BadRequest($"File '{file.FileName}' failed");
                 }
             }
             return Ok(results);
@@ -273,7 +282,9 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (ArgumentException ex)
             {
-                return BadRequest(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_operation_exception, new[] { ex.Message }, ex);
+                return BadRequest("Invalid request");
             }
         }
 
@@ -313,7 +324,9 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (InvalidOperationException ex)
             {
-                return NotFound(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_operation_exception, new[] { ex.Message }, ex);
+                return NotFound("Content not found");
             }
         }
 
@@ -341,7 +354,9 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (InvalidOperationException ex)
             {
-                return NotFound(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_operation_exception, new[] { ex.Message }, ex);
+                return NotFound("Content not found");
             }
         }
 
@@ -369,7 +384,9 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (InvalidOperationException ex)
             {
-                return NotFound(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_operation_exception, new[] { ex.Message }, ex);
+                return NotFound("Content not found");
             }
         }
 
@@ -398,7 +415,9 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (InvalidOperationException ex)
             {
-                return NotFound(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_operation_exception, new[] { ex.Message }, ex);
+                return NotFound("Content not found");
             }
         }
 
@@ -464,7 +483,9 @@ namespace gaseous_server.Controllers.v1_1
             }
             catch (InvalidOperationException ex)
             {
-                return NotFound(ex.Message);
+                // Never echo exception details to clients; log them instead.
+                Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.contentmanager_operation_exception, new[] { ex.Message }, ex);
+                return NotFound("Content not found");
             }
         }
     }

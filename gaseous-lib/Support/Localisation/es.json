@@ -716,6 +716,8 @@
         "forwardedheaders.invalid_knownnetwork": "KnownNetwork inválida '{0}' (se esperaba CIDR como 10.0.0.0/8) - omitida",
         "forwardedheaders.invalid_knownnetwork_address": "Dirección KnownNetwork inválida '{0}' - omitida",
         "forwardedheaders.invalid_knownnetwork_prefixlen": "Longitud de prefijo KnownNetwork inválida '{0}' - omitida",
+        "forwardedheaders.rejected_wildcard_knownproxy_ip": "IP KnownProxy comodín '{0}' no permitida - omitida",
+        "forwardedheaders.rejected_wildcard_knownnetwork": "KnownNetwork comodín '{0}' (longitud de prefijo 0) no permitida - omitida",
         "forwardedheaders.failed_add_knownnetwork": "Fallo al añadir KnownNetwork '{0}'",
         "startup.starting_server": "Iniciando Servidor Gaseous {0}",
         "startup.waiting_for_database": "Esperando la base de datos...",
@@ -968,6 +970,11 @@
         "contentmanager.file_not_found_attempting_delete_attachment": "Archivo {0} no encontrado al intentar eliminar adjunto {1}.",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_failed": "Conversión ffmpeg GIF->MP4 falló (salida {0}): {1}",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_exception": "Excepción conversión ffmpeg GIF->MP4: {0}",
+        "contentmanager.upload_exception": "Excepción de subida de contenido: {0}",
+        "contentmanager.operation_exception": "Excepción de operación del gestor de contenido: {0}",
+        "games.filesystem_reconcile_failed": "Error al conciliar datos del sistema de archivos: {0}",
+        "games.filesystem_save_failed": "Error al guardar datos del sistema de archivos: {0}",
+        "agegroupmaps.download_failed": "Error al descargar el mapa de grupos de edad: {0}",
         "maintenance.removing_invalid_library_entries": "Eliminando entradas inválidas de la biblioteca que tienen id inválido",
         "maintenance.updating_rom_counts": "Actualizando conteos de rom",
         "maintenance.removing_old_logs": "Eliminando registros más antiguos que {0} días",
@@ -1126,6 +1133,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "No se pudo generar previamente la variante de caché de imagen de \"{0}\" al tamaño \"{1}\": {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Valor de enumeración desconocido \"{0}\" para \"{1}\". Se usará \"{2}\".",
         "PlatformsController.image_format_detection_failed": "Error al determinar el formato de imagen del logotipo de la plataforma: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Error al obtener el logotipo de la plataforma con ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Error al obtener el logotipo de la plataforma con ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS no está configurado: el servidor escucha únicamente mediante HTTP sin cifrar.",
+        "https.partial_configuration": "HTTPS está configurado, pero de forma incompleta: un certificado PEM requiere una ruta de clave privada (o use un certificado PKCS#12 .pfx/.p12).",
+        "https.certificate_load_failed": "No se pudo cargar el certificado HTTPS.",
+        "https.invalid_port": "El puerto HTTPS '{0}' no es válido o entra en conflicto con los puertos HTTP y de comunicación local.",
+        "process.config": "Configuración",
+        "config.failed_to_secure_file": "No se pudieron restringir los permisos del archivo de configuración '{0}'. El archivo contiene secretos (contraseña de la base de datos y secretos de clientes sociales/OIDC); restrinja el acceso manualmente."
     }
 }

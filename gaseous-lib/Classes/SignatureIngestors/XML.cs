@@ -319,7 +319,6 @@ namespace gaseous_server.SignatureIngestors.XML
                                         }
                                         catch
                                         {
-                                            Console.WriteLine("Game id: " + gameId + " with Country " + gameCountry);
                                         }
                                     }
 
@@ -341,7 +340,6 @@ namespace gaseous_server.SignatureIngestors.XML
                                         }
                                         catch
                                         {
-                                            Console.WriteLine("Game id: " + gameId + " with language " + gameLanguage);
                                         }
                                     }
 

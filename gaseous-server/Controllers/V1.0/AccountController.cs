@@ -132,6 +132,7 @@ namespace gaseous_server.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("Login2FA")]
+        [EnableRateLimiting(gaseous_server.LoginRateLimit.PolicyName)]
         public async Task<IActionResult> LoginTwoFactor(TwoFactorVerifyViewModel model)
         {
             if (!ModelState.IsValid)
@@ -159,6 +160,7 @@ namespace gaseous_server.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("LoginRecoveryCode")]
+        [EnableRateLimiting(gaseous_server.LoginRateLimit.PolicyName)]
         public async Task<IActionResult> LoginWithRecoveryCode(TwoFactorRecoveryViewModel model)
         {
             if (!ModelState.IsValid)
@@ -630,9 +632,9 @@ namespace gaseous_server.Controllers
 
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [RequestSizeLimit(long.MaxValue)]
+        [RequestSizeLimit(10 * 1024 * 1024)]
         [Consumes("multipart/form-data")]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 10 * 1024 * 1024, ValueLengthLimit = 10 * 1024 * 1024)]
         [Route("Avatar")]
         public async Task<IActionResult> UploadAvatar(IFormFile file)
         {
