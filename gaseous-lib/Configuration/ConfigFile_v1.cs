@@ -44,6 +44,11 @@ namespace gaseous_server.Classes
         /// </summary>
         public gaseous_server.Classes.Configuration.Models.Security.ReverseProxy ReverseProxyConfiguration = new gaseous_server.Classes.Configuration.Models.Security.ReverseProxy();
 
+        /// <summary>
+        /// The HTTPS configuration section of the config, containing settings related to serving the web server over HTTPS such as the HTTPS port, certificate paths and whether to redirect HTTP to HTTPS. This is used in the web server setup to configure Kestrel to listen over HTTPS. When the certificate is omitted entirely the server starts over HTTP only. It is loaded from the config file on initialization of this class, and can be overridden with environment variables when running in Docker for easy configuration without modifying the config file.
+        /// </summary>
+        public gaseous_server.Classes.Configuration.Models.Security.HttpsSettings HttpsConfiguration = new gaseous_server.Classes.Configuration.Models.Security.HttpsSettings();
+
         // Port the web server listens on (Kestrel). Default 5198.
         private static int _DefaultServerPort
         {
@@ -66,6 +71,29 @@ namespace gaseous_server.Classes
         /// The port that the web server listens on (Kestrel). This is used in the web server setup to determine which port to bind to for incoming HTTP requests. The default value is 5198, but it can be overridden with the "webport" environment variable when running in Docker for easy configuration without modifying the config file. This allows users running in Docker to specify the desired port through environment variables, while still providing a sensible default for users running outside of Docker.
         /// </summary>
         public int ServerPort = _DefaultServerPort;
+
+        // Maximum request/upload body size in megabytes. Default 8192 (8 GB).
+        private static int _DefaultMaxUploadSizeMB
+        {
+            get
+            {
+                try
+                {
+                    var env = Environment.GetEnvironmentVariable("maxuploadsize");
+                    if (!string.IsNullOrWhiteSpace(env) && int.TryParse(env, out var mb) && mb > 0) return mb;
+                }
+                catch
+                {
+                    // errors can be ignored as we'll just return the default size if there's an issue with the environment variable
+                }
+                return 8192;
+            }
+        }
+
+        /// <summary>
+        /// The maximum request/upload body size in megabytes. This is used in the web server setup to bound all incoming request bodies (Kestrel/IIS request size and multipart form limits), so that uploads cannot exhaust disk/memory. The default value is 8192 (8 GB), which covers the largest single ROM files, and it can be overridden with the "maxuploadsize" environment variable or by changing the value in the config file.
+        /// </summary>
+        public int MaxUploadSizeMB = _DefaultMaxUploadSizeMB;
 
         private static string _ServerLanguage
         {

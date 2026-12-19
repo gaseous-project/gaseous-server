@@ -27,7 +27,7 @@ class Mapping {
         if (!this.PlatformData) { return; }
 
         // Header
-        this.dialog.modalElement.querySelector('#modal-header-text').innerHTML = this.PlatformData.igdbName;
+        this.dialog.modalElement.querySelector('#modal-header-text').textContent = this.PlatformData.igdbName;
 
         // Alternate names
         this.alternateNames = this.dialog.modalElement.querySelector('#mapping_edit_alternativenames');
@@ -158,7 +158,7 @@ class BiosTable {
             const platformHeader = document.createElement('div');
             platformHeader.classList.add('section-header');
             const platformHeaderValue = document.createElement('span');
-            platformHeaderValue.innerHTML = value.platformname;
+            platformHeaderValue.textContent = value.platformname;
             platformHeader.appendChild(platformHeaderValue);
             const platformHeaderEdit = document.createElement('a');
             platformHeaderEdit.href = '#';
@@ -210,10 +210,10 @@ class BiosTable {
                 if ((item.available && showAvailable) || (!item.available && showUnavailable)) {
                     let biosFilename = document.createElement(item.available ? 'a' : 'span');
                     if (item.available) {
-                        biosFilename.href = '/api/v1.1/Bios/' + item.platformid + '/' + item.filename;
+                        biosFilename.href = '/api/v1.1/Bios/' + item.platformid + '/' + encodeURIComponent(item.filename);
                         biosFilename.classList.add('romlink');
                     }
-                    biosFilename.innerHTML = item.filename;
+                    biosFilename.textContent = item.filename;
                     const availableText = document.createElement('span');
                     if (item.available) {
                         availableText.innerHTML = window.lang ? window.lang.translate('firmware.filter.available') : 'Available';
@@ -226,7 +226,7 @@ class BiosTable {
                     itemRow.classList.add('romrow');
                     const descriptionCell = document.createElement('td');
                     descriptionCell.classList.add('romcell', 'bioscell', 'card-services-column');
-                    descriptionCell.innerHTML = item.description;
+                    descriptionCell.textContent = item.description;
                     itemRow.appendChild(descriptionCell);
                     const filenameCell = document.createElement('td');
                     filenameCell.classList.add('romcell', 'bioscell');
@@ -234,7 +234,7 @@ class BiosTable {
                     itemRow.appendChild(filenameCell);
                     const hashCell = document.createElement('td');
                     hashCell.classList.add('romcell', 'bioscell', 'card-services-column');
-                    hashCell.innerHTML = item.hash;
+                    hashCell.textContent = item.hash;
                     itemRow.appendChild(hashCell);
                     const availableCell = document.createElement('td');
                     availableCell.classList.add('romcell', 'bioscell');
@@ -272,7 +272,7 @@ class BiosEditor {
             }
         });
         if (!this.PlatformData) { return; }
-        this.dialog.modalElement.querySelector('#modal-header-text').innerHTML = this.PlatformData.igdbName;
+        this.dialog.modalElement.querySelector('#modal-header-text').textContent = this.PlatformData.igdbName;
         const biosEditor = this.dialog.modalElement.querySelector('#bios_editor');
         biosEditor.innerHTML = '';
         this.PlatformData.bios.forEach(bios => {

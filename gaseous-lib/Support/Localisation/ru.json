@@ -719,6 +719,8 @@
         "forwardedheaders.invalid_knownnetwork": "Недействительная KnownNetwork '{0}' (ожидается CIDR вроде 10.0.0.0/8) - пропуск",
         "forwardedheaders.invalid_knownnetwork_address": "Недействительный адрес KnownNetwork '{0}' - пропуск",
         "forwardedheaders.invalid_knownnetwork_prefixlen": "Недействительная длина префикса KnownNetwork '{0}' - пропуск",
+        "forwardedheaders.rejected_wildcard_knownproxy_ip": "KnownProxy IP-адрес-маска '{0}' не разрешён - пропуск",
+        "forwardedheaders.rejected_wildcard_knownnetwork": "KnownNetwork-маска '{0}' (длина префикса 0) не разрешена - пропуск",
         "forwardedheaders.failed_add_knownnetwork": "Не удалось добавить KnownNetwork '{0}'",
         "startup.starting_server": "Запуск сервера Gaseous {0}",
         "startup.waiting_for_database": "Ожидание базы данных...",
@@ -971,6 +973,11 @@
         "contentmanager.file_not_found_attempting_delete_attachment": "Файл {0} не найден при удалении вложения {1}.",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_failed": "ffmpeg GIF->MP4 неудача (код {0}): {1}",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_exception": "ffmpeg GIF->MP4 исключение: {0}",
+        "contentmanager.upload_exception": "Исключение загрузки контента: {0}",
+        "contentmanager.operation_exception": "Исключение операции менеджера контента: {0}",
+        "games.filesystem_reconcile_failed": "Ошибка согласования данных файловой системы: {0}",
+        "games.filesystem_save_failed": "Ошибка сохранения данных файловой системы: {0}",
+        "agegroupmaps.download_failed": "Ошибка загрузки карты возрастных групп: {0}",
         "maintenance.removing_invalid_library_entries": "Удаление записей с недействительным id",
         "maintenance.updating_rom_counts": "Обновление количества ROM",
         "maintenance.removing_old_logs": "Удаление логов старше {0} дней",
@@ -1129,6 +1136,12 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "Не удалось предварительно создать вариант кэша изображения \"{0}\" размером \"{1}\": {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "Неизвестное значение перечисления \"{0}\" для \"{1}\". Используется \"{2}\".",
         "PlatformsController.image_format_detection_failed": "Ошибка определения формата изображения логотипа платформы: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "Ошибка получения логотипа платформы с ID {0}: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "Ошибка получения логотипа платформы с ID {0}: {1}",
+        "https.disabled_http_only": "HTTPS не настроен — сервер принимает соединения только через обычный HTTP.",
+        "https.partial_configuration": "HTTPS настроен неполностью — для PEM-сертификата требуется путь к закрытому ключу (или используйте сертификат PKCS#12 .pfx/.p12).",
+        "https.certificate_load_failed": "Не удалось загрузить сертификат HTTPS.",
+        "https.invalid_port": "Порт HTTPS '{0}' недействителен либо конфликтует с портами HTTP и локальной связи.",
+        "process.config": "Конфигурация",
+        "config.failed_to_secure_file": "Не удалось ограничить права доступа к файлу конфигурации '{0}'. Файл содержит секретные данные (пароль базы данных, секреты социальных/OIDC-клиентов) — ограничьте доступ вручную."
     }
 }

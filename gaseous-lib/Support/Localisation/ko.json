@@ -964,6 +964,11 @@
         "contentmanager.file_not_found_attempting_delete_attachment": "첨부 {1} 삭제 시 파일 {0} 없음.",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_failed": "ffmpeg GIF→MP4 실패 (종료 {0}): {1}",
         "contentmanager.ffmpeg_gif_to_mp4_conversion_exception": "ffmpeg GIF→MP4 예외: {0}",
+        "contentmanager.upload_exception": "콘텐츠 업로드 예외: {0}",
+        "contentmanager.operation_exception": "콘텐츠 관리자 작업 예외: {0}",
+        "games.filesystem_reconcile_failed": "파일 시스템 데이터 조정 오류: {0}",
+        "games.filesystem_save_failed": "파일 시스템 데이터 저장 오류: {0}",
+        "agegroupmaps.download_failed": "연령대 맵 다운로드 오류: {0}",
         "maintenance.removing_invalid_library_entries": "잘못된 ID 라이브러리 항목 제거",
         "maintenance.updating_rom_counts": "ROM 수 업데이트",
         "maintenance.removing_old_logs": "{0}일 이상 로그 제거",
@@ -1122,6 +1127,14 @@
         "HasheousIGDBProxyProvider.image_cache_variant_failed": "크기 {1}의 이미지 캐시 변형 \"{0}\"을(를) 미리 생성하지 못했습니다: {2}",
         "UnknownEnumFallbackConverter.unknown_enum_value": "열거형 \"{1}\"의 알 수 없는 값 \"{0}\"입니다. \"{2}\"을(를) 사용합니다.",
         "PlatformsController.image_format_detection_failed": "플랫폼 로고의 이미지 형식을 확인하는 중 오류: {0}",
-        "PlatformsController.platform_logo_retrieval_failed": "플랫폼 ID {0}의 로고를 가져오는 중 오류: {1}"
+        "PlatformsController.platform_logo_retrieval_failed": "플랫폼 ID {0}의 로고를 가져오는 중 오류: {1}",
+        "https.disabled_http_only": "HTTPS가 구성되지 않았습니다. 서버가 일반 HTTP로만 수신 대기 중입니다.",
+        "https.partial_configuration": "HTTPS가 구성되었지만 불완전합니다. PEM 인증서에는 개인 키 경로가 필요합니다(PKCS#12 .pfx/.p12 인증서를 사용해도 됩니다).",
+        "https.certificate_load_failed": "HTTPS 인증서를 불러오지 못했습니다.",
+        "https.invalid_port": "HTTPS 포트 '{0}'이(가) 잘못되었거나 HTTP 및 로컬 통신 포트와 충돌합니다.",
+        "process.config": "구성",
+        "config.failed_to_secure_file": "구성 파일 '{0}'의 권한을 제한하지 못했습니다. 이 파일에는 비밀 정보(데이터베이스 비밀번호, 소셜/OIDC 클라이언트 비밀)가 포함되어 있으므로 수동으로 접근 권한을 제한하세요.",
+        "forwardedheaders.rejected_wildcard_knownproxy_ip": "와일드카드 KnownProxy IP '{0}'은(는) 허용되지 않으므로 건너뜁니다",
+        "forwardedheaders.rejected_wildcard_knownnetwork": "와일드카드 KnownNetwork '{0}'(접두사 길이 0)은(는) 허용되지 않으므로 건너뜁니다"
     }
 }

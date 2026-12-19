@@ -477,7 +477,8 @@ ORDER BY Platform.`Name`; ";
                 catch (Exception ex)
                 {
                     Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.systemsetting_error_setting_system_setting, new string[] { kvp.Key, ex.Message });
-                    return BadRequest("Error setting system setting: " + ex.Message);
+                    // Never echo exception details to clients; they are logged above.
+                    return BadRequest("Error setting system setting");
                 }
 
                 // Update the configuration file

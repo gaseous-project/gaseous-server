@@ -18,17 +18,25 @@ services:
       - TZ=Australia/Sydney
       - dbhost=gsdb
       - dbuser=root
+      # SECURITY WARNING: the default password below ("gaseous") is a public
+      # sample value shipped with Gaseous. If you expose this server to any
+      # network beyond your own trusted LAN, change dbpass and the gsdb
+      # MARIADB_* passwords to strong, unique secrets before first start.
       - dbpass=gaseous
       - igdbclientid=<clientid>
       - igdbclientsecret=<clientsecret>
   gsdb:
     container_name: gsdb
-    image: mariadb
+    # Pinned to a specific LTS tag for reproducible builds; bump deliberately.
+    image: mariadb:11.4
     restart: unless-stopped
     networks:
       - gaseous
     volumes:
       - gsdb:/var/lib/mysql
+    # The database is only reachable on the internal "gaseous" network - it is
+    # not published to the host. Change the passwords below if the stack is
+    # reachable by anyone other than you.
     environment:
       - MARIADB_ROOT_PASSWORD=gaseous
       - MARIADB_USER=gaseous

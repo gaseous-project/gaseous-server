@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.Reflection;
 using System.Text.Json.Serialization;
@@ -91,9 +91,8 @@ namespace gaseous_server.Classes.Metadata
                         AgeRatingContentDescription ageRatingContentDescription = await AgeRatingContentDescriptions.GetAgeRatingContentDescriptions(SourceType, ContentId);
                         descriptions.Add(ageRatingContentDescription);
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
-                        Console.WriteLine(ex.Message);
                     }
                 }
             }
@@ -151,9 +150,8 @@ namespace gaseous_server.Classes.Metadata
                                     {
                                         db.ExecuteNonQuery(sql, dbDict);
                                     }
-                                    catch (Exception ex)
+                                    catch (Exception)
                                     {
-                                        Console.WriteLine($"Error inserting into ClassificationMap: {ex.Message}");
                                     }
                                 }
                             }

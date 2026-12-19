@@ -101,7 +101,7 @@ class WebEmulatorConfiguration {
 
                     let newLabel = document.createElement('label');
                     newLabel.htmlFor = 'webemulator_select_' + this.PlatformMap.webEmulator.availableWebEmulators[i].emulatorType;
-                    newLabel.innerHTML = "&nbsp;" + this.PlatformMap.webEmulator.availableWebEmulators[i].emulatorType;
+                    newLabel.innerHTML = "&nbsp;" + escapeHtml(this.PlatformMap.webEmulator.availableWebEmulators[i].emulatorType);
                     emulatorSelectTableCell.appendChild(newLabel);
 
                     emulatorSelectTableRow.appendChild(emulatorSelectTableCell);
@@ -170,9 +170,9 @@ class WebEmulatorConfiguration {
                             newLabel.htmlFor = 'webemulator_core_select_' + this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].core;
                             let labelText = "";
                             if (this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].alternateCoreName.length > 0) {
-                                labelText = "&nbsp;" + this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].core + " (" + window.lang.translate('webemulatormodal.core_maps_to_core', [this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].alternateCoreName]) + ")";
+                                labelText = "&nbsp;" + escapeHtml(this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].core) + " (" + window.lang.translate('webemulatormodal.core_maps_to_core', [escapeHtml(this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].alternateCoreName)]) + ")";
                             } else {
-                                labelText = "&nbsp;" + this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].core;
+                                labelText = "&nbsp;" + escapeHtml(this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].core);
                             }
                             if (this.PlatformMap.webEmulator.availableWebEmulators[i].availableWebEmulatorCores[j].default == true) {
                                 labelText += " (" + window.lang.translate('webemulatormodal.core_default_suffix') + ")";
@@ -228,9 +228,9 @@ class WebEmulatorConfiguration {
                 newLabel.htmlFor = 'webemulator_bios_select_' + this.PlatformMap.bios[i].hash;
                 let labelText = "";
                 if (this.PlatformMap.bios[i].description.length > 0) {
-                    labelText = window.lang.translate('webemulatormodal.bios_description_filename', [this.PlatformMap.bios[i].description, this.PlatformMap.bios[i].filename]);
+                    labelText = window.lang.translate('webemulatormodal.bios_description_filename', [escapeHtml(this.PlatformMap.bios[i].description), escapeHtml(this.PlatformMap.bios[i].filename)]);
                 } else {
-                    labelText = this.PlatformMap.bios[i].filename;
+                    labelText = escapeHtml(this.PlatformMap.bios[i].filename);
                 }
                 newLabel.innerHTML = "&nbsp;" + labelText;
                 biosSelectTableCell.appendChild(newLabel);

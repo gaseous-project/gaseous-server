@@ -95,8 +95,6 @@ namespace gaseous_server.Controllers
         [MapToApiVersion("1.1")]
         [HttpPost]
         [ProducesResponseType(typeof(List<IFormFile>), StatusCodes.Status200OK)]
-        [RequestSizeLimit(long.MaxValue)]
-        [DisableRequestSizeLimit, RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue, ValueLengthLimit = int.MaxValue)]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UploadPlatformMap(List<IFormFile> files)
         {

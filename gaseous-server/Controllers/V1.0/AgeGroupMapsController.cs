@@ -52,7 +52,8 @@ namespace gaseous_server.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = ex.Message });
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.agegroupmaps_download_failed, new[] { ex.Message }, ex);
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Error downloading age group map" });
             }
         }
     }

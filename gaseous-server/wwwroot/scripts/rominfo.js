@@ -18,17 +18,17 @@ class rominfodialog {
             console.log(data);
             // populate the dialog with the rom information
             callingObject.dialog.modalElement.querySelector('#modal-header-text').textContent = data.name;
-            callingObject.dialog.modalElement.querySelector('#rominfo_library').innerHTML = data.library.name;
-            callingObject.dialog.modalElement.querySelector('#rominfo_platform').innerHTML = data.platform;
-            callingObject.dialog.modalElement.querySelector('#rominfo_size').innerHTML = formatBytes(data.size, 2);
-            callingObject.dialog.modalElement.querySelector('#rominfo_type').innerHTML = rominfodialog.getRomType(data.romType);
-            callingObject.dialog.modalElement.querySelector('#rominfo_mediatype').innerHTML = data.romTypeMedia;
-            callingObject.dialog.modalElement.querySelector('#rominfo_medialabel').innerHTML = data.mediaLabel;
-            callingObject.dialog.modalElement.querySelector('#rominfo_md5').innerHTML = data.md5 ? data.md5 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
-            callingObject.dialog.modalElement.querySelector('#rominfo_sha1').innerHTML = data.sha1 ? data.sha1 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
-            callingObject.dialog.modalElement.querySelector('#rominfo_sha256').innerHTML = data.sha256 ? data.sha256 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
-            callingObject.dialog.modalElement.querySelector('#rominfo_crc').innerHTML = data.crc ? data.crc : (window.lang ? window.lang.translate('generic.na') : 'N/A');
-            callingObject.dialog.modalElement.querySelector('#rominfo_signaturematch').innerHTML = data.signatureSource;
+            callingObject.dialog.modalElement.querySelector('#rominfo_library').textContent = data.library.name;
+            callingObject.dialog.modalElement.querySelector('#rominfo_platform').textContent = data.platform;
+            callingObject.dialog.modalElement.querySelector('#rominfo_size').textContent = formatBytes(data.size, 2);
+            callingObject.dialog.modalElement.querySelector('#rominfo_type').textContent = rominfodialog.getRomType(data.romType);
+            callingObject.dialog.modalElement.querySelector('#rominfo_mediatype').textContent = data.romTypeMedia;
+            callingObject.dialog.modalElement.querySelector('#rominfo_medialabel').textContent = data.mediaLabel;
+            callingObject.dialog.modalElement.querySelector('#rominfo_md5').textContent = data.md5 ? data.md5 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
+            callingObject.dialog.modalElement.querySelector('#rominfo_sha1').textContent = data.sha1 ? data.sha1 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
+            callingObject.dialog.modalElement.querySelector('#rominfo_sha256').textContent = data.sha256 ? data.sha256 : (window.lang ? window.lang.translate('generic.na') : 'N/A');
+            callingObject.dialog.modalElement.querySelector('#rominfo_crc').textContent = data.crc ? data.crc : (window.lang ? window.lang.translate('generic.na') : 'N/A');
+            callingObject.dialog.modalElement.querySelector('#rominfo_signaturematch').textContent = data.signatureSource;
             callingObject.dialog.modalElement.querySelector('#rominfo_signaturetitle').textContent = data.signatureSourceGameTitle;
 
             // let fixPlatformSelect = callingObject.dialog.modalElement.querySelector('#properties_fixplatform');
@@ -93,7 +93,14 @@ class rominfodialog {
                                 let hashRow = zipBody.insertRow();
                                 let hashCell1 = hashRow.insertCell();
                                 hashCell1.classList.add("romcell");
-                                hashCell1.innerHTML = "MD5: " + (zipContents[i].Hash.md5hash ? zipContents[i].Hash.md5hash : (window.lang ? window.lang.translate('generic.na') : 'N/A')) + "<br>SHA1: " + (zipContents[i].Hash.sha1hash ? zipContents[i].Hash.sha1hash : (window.lang ? window.lang.translate('generic.na') : 'N/A')) + "<br>SHA256: " + (zipContents[i].Hash.sha256hash ? zipContents[i].Hash.sha256hash : (window.lang ? window.lang.translate('generic.na') : 'N/A')) + "<br>CRC: " + (zipContents[i].Hash.crc32hash ? zipContents[i].Hash.crc32hash : (window.lang ? window.lang.translate('generic.na') : 'N/A'));
+                                const naText = window.lang ? window.lang.translate('generic.na') : 'N/A';
+                                hashCell1.appendChild(document.createTextNode('MD5: ' + (zipContents[i].Hash.md5hash ? zipContents[i].Hash.md5hash : naText)));
+                                hashCell1.appendChild(document.createElement('br'));
+                                hashCell1.appendChild(document.createTextNode('SHA1: ' + (zipContents[i].Hash.sha1hash ? zipContents[i].Hash.sha1hash : naText)));
+                                hashCell1.appendChild(document.createElement('br'));
+                                hashCell1.appendChild(document.createTextNode('SHA256: ' + (zipContents[i].Hash.sha256hash ? zipContents[i].Hash.sha256hash : naText)));
+                                hashCell1.appendChild(document.createElement('br'));
+                                hashCell1.appendChild(document.createTextNode('CRC: ' + (zipContents[i].Hash.crc32hash ? zipContents[i].Hash.crc32hash : naText)));
                                 hashCell1.colSpan = 2;
                                 hashCell1.setAttribute('style', 'padding-left: 20px;');
 
@@ -111,9 +118,9 @@ class rominfodialog {
                             break;
                         default:
                             let cell1 = row.insertCell();
-                            cell1.innerHTML = rominfodialog.convertTOSECAttributeName(key);
+                            cell1.textContent = rominfodialog.convertTOSECAttributeName(key);
                             let cell2 = row.insertCell();
-                            cell2.innerHTML = value;
+                            cell2.textContent = value;
                             break;
                     }
                 }
