@@ -13,7 +13,7 @@ REPO_DIR="./$SUBREPO_DIR"
 # to the latest main), update EJS_VERSION below, and commit the new gitlink.
 TARGET_BRANCH="main" # branch used only for the deliberate FORCE_EJS_REFRESH bump
 
-EJS_VERSION="${EJS_VERSION:-4.2.3}"
+EJS_VERSION="${EJS_VERSION:-4.3.0-pre}"
 
 # Recursively mirror all core files from the versioned CDN path into the local cores directory.
 # This will overwrite existing files but will not delete extra local files.
