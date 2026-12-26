@@ -157,14 +157,14 @@ namespace gaseous_server.Controllers
                 return NotFound();
             }
 
-            List<Models.ImportStateItem> importState = ImportGame.ImportStates
+            List<Models.ImportStateItem>? importState = ImportGame.ImportStates
                     .Where(x => x.UserId == user.Id)
                     .ToList();
 
             if (itemStatuses != null && itemStatuses.Count > 0)
             {
                 // filter out any import states that are not in the itemStatuses list
-                importState = ImportGame.ImportStates
+                importState = importState
                     .Where(x => itemStatuses.Contains(x.State))
                     .ToList();
             }
