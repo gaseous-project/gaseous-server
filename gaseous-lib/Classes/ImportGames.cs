@@ -115,6 +115,12 @@ namespace gaseous_server.Classes
         {
             if (_importStates.TryGetValue(SessionId, out ImportStateItem? existingBySession) && existingBySession != null)
             {
+                // existing session found - ensure it's the same owner
+                if (existingBySession.UserId != UserId)
+                {
+                    throw new InvalidOperationException("Session owner mismatch for import state.");
+                }
+
                 existingBySession.FileName = FileName;
                 existingBySession.Method = Method;
                 existingBySession.UserId = UserId;

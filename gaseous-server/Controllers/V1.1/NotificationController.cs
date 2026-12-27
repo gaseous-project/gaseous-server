@@ -1,6 +1,8 @@
 using Asp.Versioning;
+using Authentication;
 using gaseous_server.Classes;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace gaseous_server.Controllers
@@ -12,18 +14,38 @@ namespace gaseous_server.Controllers
     [Authorize(Roles = "Admin,Gamer,Player")]
     public class NotificationController : Controller
     {
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+
+        public NotificationController(
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager
+        )
+        {
+            _userManager = userManager;
+            _signInManager = signInManager;
+        }
+
         [MapToApiVersion("1.0")]
         [MapToApiVersion("1.1")]
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetNotifications()
         {
+            var user = await _userManager.GetUserAsync(User);
+
             Dictionary<string, object> notifications = new Dictionary<string, object>();
 
             // get import queue status
             Dictionary<string, object> importQueueStatus = new Dictionary<string, object>();
             foreach (var item in ImportGame.ImportStates)
             {
+                // only return import states for the current user
+                if (item.UserId != user.Id)
+                {
+                    continue;
+                }
+
                 switch (item.State)
                 {
                     case Models.ImportStateItem.ImportState.Pending:
