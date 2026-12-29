@@ -1,7 +1,18 @@
+using gaseous_server.Classes;
+
 namespace gaseous_server.Models.ScreenScraper
 {
     public class PlatformItem
     {
+        /// <summary>
+        /// Gets the ScreenScraper API endpoint URL for retrieving platform information, which returns a list of all platforms available in the ScreenScraper database. Since the ScreenScraper API does not support server-side filtering for platforms, this endpoint retrieves all platforms, and any necessary filtering must be done client-side based on the data returned by the API. This method constructs the endpoint URL using the client ID and secret from the configuration settings, allowing for authenticated access to the ScreenScraper API to fetch platform metadata.
+        /// </summary>
+        public static string Endpoint(string SoftName, string DevClientId, string DevSecret, string ClientId, string ClientSecret)
+        {
+            // ScreenScraper's endpoint for platform metadata returns ALL platforms with no server side filtering
+            return $"https://api.screenscraper.fr/api2/systemesListe.php?devid={DevClientId}&devpassword={DevSecret}&softname={SoftName}&output=json&ssid={ClientId}&sspassword={ClientSecret}";
+        }
+
         /// <summary>
         /// Standard header for ScreenScraper API responses, containing information about the API version, request time, command requested, success status, and any error messages. This header is included in the user information response to provide context about the API request and response.
         /// </summary>

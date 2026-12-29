@@ -168,6 +168,17 @@ namespace gaseous_server.Classes
         }
 
         /// <summary>
+        /// The ScreenScraper configuration section of the config, containing settings specific to fetching metadata from ScreenScraper such as API keys and client credentials. This is used throughout the codebase wherever ScreenScraper metadata fetching is needed, and is loaded from the config file on initialization of this class.
+        /// </summary>
+        public static gaseous_server.Classes.Configuration.Models.Providers.ScreenScraper ScreenScraper
+        {
+            get
+            {
+                return _config.ScreenScraperConfiguration;
+            }
+        }
+
+        /// <summary>
         /// The social authentication configuration section of the config, containing settings related to enabling social login options for users such as Google, Microsoft, and OIDC providers, as well as whether to allow password login. This is used throughout the codebase wherever authentication is needed, and is loaded from the config file on initialization of this class.
         /// </summary>
         public static gaseous_server.Classes.Configuration.Models.Security.SocialAuth SocialAuthConfiguration

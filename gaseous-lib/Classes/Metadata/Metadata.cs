@@ -55,6 +55,17 @@ namespace gaseous_server.Classes.Metadata
                 },
                 ProxyProvider = new Plugins.MetadataProviders.HasheousIGDBProxyProvider()
             },
+            new Plugins.MetadataProviders.ScreenScraperProvider.Provider
+            {
+                Settings = new Dictionary<string, object>
+                {
+                    { "DevClientID", Config.ScreenScraper.DevClientId },
+                    { "DevClientSecret", Config.ScreenScraper.DevSecret },
+                    { "ClientID", Config.ScreenScraper.ClientId },
+                    { "ClientSecret", Config.ScreenScraper.Secret },
+                    { "Softname", "Gaseous" }
+                }
+            },
             new Plugins.MetadataProviders.TheGamesDBProvider.Provider(),
             new Plugins.MetadataProviders.NoneProvider.Provider()
         };

@@ -1,3 +1,5 @@
+using gaseous_server.Classes;
+
 namespace gaseous_server.Models.ScreenScraper
 {
     /// <summary>
@@ -5,6 +7,14 @@ namespace gaseous_server.Models.ScreenScraper
     /// </summary>
     public class UserItem
     {
+        /// <summary>
+        /// Gets the ScreenScraper API endpoint URL for retrieving user information, including the client ID and secret from the configuration settings. This endpoint is used to check the API rate limits and usage for the ScreenScraper API.
+        /// </summary>
+        public static string Endpoint(string SoftName, string DevClientId, string DevSecret, string ClientId, string ClientSecret)
+        {
+            return $"https://api.screenscraper.fr/api2/ssuserInfos.php?devid={DevClientId}&devpassword={DevSecret}&softname={SoftName}&output=json&ssid={ClientId}&sspassword={ClientSecret}";
+        }
+
         /// <summary>
         /// Standard header for ScreenScraper API responses, containing information about the API version, request time, command requested, success status, and any error messages. This header is included in the user information response to provide context about the API request and response.
         /// </summary>

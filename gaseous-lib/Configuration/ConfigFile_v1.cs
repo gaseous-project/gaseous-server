@@ -30,6 +30,11 @@ namespace gaseous_server.Classes
         public gaseous_server.Classes.Configuration.Models.Providers.IGDB IGDBConfiguration = new gaseous_server.Classes.Configuration.Models.Providers.IGDB();
 
         /// <summary>
+        /// The ScreenScraper configuration section of the config, containing settings related to fetching game metadata from ScreenScraper such as API credentials and whether to use a proxy. This is used throughout the codebase wherever ScreenScraper metadata fetching is needed, and is loaded from the config file on initialization of this class.
+        /// </summary>
+        public gaseous_server.Classes.Configuration.Models.Providers.ScreenScraper ScreenScraperConfiguration = new gaseous_server.Classes.Configuration.Models.Providers.ScreenScraper();
+
+        /// <summary>
         /// The social authentication configuration section of the config, containing settings related to social authentication such as whether password login is enabled and API credentials for various social auth providers. This is used throughout the codebase wherever authentication is needed, and is loaded from the config file on initialization of this class.
         /// </summary>
         public gaseous_server.Classes.Configuration.Models.Security.SocialAuth SocialAuthConfiguration = new gaseous_server.Classes.Configuration.Models.Security.SocialAuth();

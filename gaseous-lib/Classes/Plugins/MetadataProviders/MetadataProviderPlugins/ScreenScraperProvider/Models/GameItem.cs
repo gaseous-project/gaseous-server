@@ -1,3 +1,5 @@
+using gaseous_server.Classes;
+
 namespace gaseous_server.Models.ScreenScraper
 {
     /// <summary>
@@ -5,6 +7,41 @@ namespace gaseous_server.Models.ScreenScraper
     /// </summary>
     public class GameItem
     {
+        /// <summary>
+        /// Constructs the ScreenScraper API endpoint URL for retrieving game information based on the provided ID or ROM hashes (MD5 and SHA1). If an ID is provided, it constructs the endpoint using the ID. If no ID is provided, it requires both MD5 and SHA1 hashes to construct the endpoint for searching by hash. This method ensures that the correct endpoint is generated based on the available information for retrieving game metadata from the ScreenScraper API.
+        /// </summary>
+        /// <param name="id">The ID of the game to retrieve information for.</param>
+        /// <param name="md5hash">The MD5 hash of the game's ROM.</param>
+        /// <param name="sha1hash">The SHA1 hash of the game's ROM.</param>
+        /// <returns>The constructed ScreenScraper API endpoint URL.</returns>
+        /// <exception cref="ArgumentException">Thrown when neither ID nor valid hashes are provided.</exception>
+        public static string Endpoint(string SoftName, string DevClientId, string DevSecret, string ClientId, string ClientSecret, long? id = null, string? md5hash = null, string? sha1hash = null)
+        {
+            // if we have an ID, we can construct the endpoint directly
+            if (id.HasValue)
+            {
+                return $"https://api.screenscraper.fr/api2/jeuInfos.php?devid={DevClientId}&devpassword={DevSecret}&softname={SoftName}&output=json&ssid={ClientId}&sspassword={ClientSecret}&gameid={id.Value}";
+            }
+
+            // if we don't have an ID, we need to search by hash, either MD5 or SHA1 (or both) must be provided
+            if (String.IsNullOrEmpty(md5hash) && String.IsNullOrEmpty(sha1hash))
+            {
+                throw new ArgumentException("Both MD5 and SHA1 hashes must be provided to construct the ScreenScraper game endpoint.");
+            }
+            else if (!String.IsNullOrEmpty(md5hash))
+            {
+                return $"https://api.screenscraper.fr/api2/jeuInfos.php?devid={DevClientId}&devpassword={DevSecret}&softname={SoftName}&output=json&ssid={ClientId}&sspassword={ClientSecret}&md5={md5hash}";
+            }
+            else if (!String.IsNullOrEmpty(sha1hash))
+            {
+                return $"https://api.screenscraper.fr/api2/jeuInfos.php?devid={DevClientId}&devpassword={DevSecret}&softname={SoftName}&output=json&ssid={ClientId}&sspassword={ClientSecret}&sha1={sha1hash}";
+            }
+            else
+            {
+                throw new ArgumentException("At least one of MD5 or SHA1 hash must be provided to construct the ScreenScraper game endpoint.");
+            }
+        }
+
         /// <summary>
         /// Standard header for ScreenScraper API responses, containing information about the API version, request time, command requested, success status, and any error messages. This header is included in the user information response to provide context about the API request and response.
         /// </summary>

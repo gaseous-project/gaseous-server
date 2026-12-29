@@ -1,3 +1,5 @@
+using gaseous_server.Classes;
+
 namespace gaseous_server.Models.ScreenScraper
 {
     /// <summary>
@@ -5,6 +7,39 @@ namespace gaseous_server.Models.ScreenScraper
     /// </summary>
     public class ssMedia
     {
+        public static string Endpoint(string SoftName, string DevClientId, string DevSecret, string ClientId, string ClientSecret, long jeuid, long systemid, string media, string? type)
+        {
+            string endpointName = "";
+            switch (type)
+            {
+                case "video":
+                case "video-normalized":
+                    endpointName = "mediaVideoJeu";
+                    break;
+                case "manuel":
+                    endpointName = "mediaManuelJeu";
+                    break;
+                case "pictoliste":
+                    endpointName = "mediaGroup";
+                    break;
+                case "pictomonochrome":
+                case "pictocouleur":
+                    endpointName = "mediaCompagnie";
+                    break;
+                default:
+                    endpointName = "mediaJeu";
+                    break;
+            }
+
+            string mediaParam = media;
+            if (!String.IsNullOrEmpty(type))
+            {
+                mediaParam = $"{media}({type})";
+            }
+
+            return $"https://api.screenscraper.fr/api2/{endpointName}.php?devid={DevClientId}&devpassword={DevSecret}&softname={SoftName}&ssid={ClientId}&sspassword={ClientSecret}&systemeid={systemid}&jeuid={jeuid}&media={mediaParam}";
+        }
+
         /// <summary>
         /// Type of media, such as "screenshot", "boxart", "banner", etc., indicating the category or purpose of the media item. This property allows for structured access to media information based on its type, enabling the application to organize and present media effectively based on the type of media returned by the ScreenScraper API.
         /// </summary>
