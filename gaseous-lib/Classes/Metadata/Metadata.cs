@@ -63,7 +63,7 @@ namespace gaseous_server.Classes.Metadata
                     { "DevClientSecret", Config.ScreenScraper.DevSecret },
                     { "ClientID", Config.ScreenScraper.ClientId },
                     { "ClientSecret", Config.ScreenScraper.Secret },
-                    { "Softname", "Gaseous" }
+                    { "SoftName", "Gaseous" }
                 }
             },
             new Plugins.MetadataProviders.TheGamesDBProvider.Provider(),

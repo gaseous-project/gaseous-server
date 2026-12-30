@@ -28,6 +28,7 @@ namespace gaseous_server.Classes.Plugins.FileSignatures
         {
             MetadataSources.IGDB,
             MetadataSources.TheGamesDb,
+            MetadataSources.ScreenScraper,
             MetadataSources.Hasheous
         };
 

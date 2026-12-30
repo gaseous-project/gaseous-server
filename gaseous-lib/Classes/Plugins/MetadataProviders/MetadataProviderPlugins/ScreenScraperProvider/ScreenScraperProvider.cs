@@ -31,11 +31,14 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
         /// </summary>
         public Dictionary<string, object>? Settings
         {
-            get;
+            get
+            {
+                return _settings;
+            }
             set
             {
                 _settings = value;
-                if (_settings != null)
+                if (value != null)
                 {
                     if (_settings.TryGetValue("ClientID", out var clientId))
                         ScreenScraperClient.ClientId = clientId as string;
@@ -286,7 +289,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                     }
 
                     // fall back to direct ScreenScraper API call if no proxy provider available
-                    if (Settings != null && (Settings["DevClientID"] == null || Settings["DevClientSecret"] == null || Settings["ClientID"] == null || Settings["ClientSecret"] == null))
+                    if (Settings != null && (Settings["DevClientID"] != null && Settings["DevClientSecret"] != null && Settings["ClientID"] != null && Settings["ClientSecret"] != null))
                     {
                         // call the ScreenScraper API directly
                         switch (typeof(T).Name)

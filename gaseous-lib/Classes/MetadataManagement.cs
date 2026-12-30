@@ -784,23 +784,25 @@ namespace gaseous_server.Classes
 				GameLibrary.LibraryItem library = await GameLibrary.GetLibrary((int)dr["LibraryId"]);
 				FileHash fileHash;
 
+				bool forceRehash = false;
+
 				if (dr["DateHashed"] == DBNull.Value)
 				{
-					forceRefresh = true;
+					forceRehash = true;
 					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_date_hashed_is_null_for_rom_forcing_hash_refresh, new string[] { dr["Name"].ToString() });
 				}
 				else
 				{
-					// DateHashed is not null, but check if it's older than 90 days. If it is, set forceRefresh to true to recalculate the hash.
+					// DateHashed is not null, but check if it's older than 90 days. If it is, set forceRehash to true to recalculate the hash.
 					DateTime dateHashed = (DateTime)dr["DateHashed"];
 					if (dateHashed < DateTime.UtcNow.AddDays(-90))
 					{
-						forceRefresh = true;
+						forceRehash = true;
 						Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_date_hashed_is_older_than_90_days_for_rom_forcing_hash_refresh, new string[] { dr["Name"].ToString() });
 					}
 				}
 
-				if (!forceRefresh)
+				if (!forceRehash)
 				{
 					// get the hash of the ROM from the datarow
 					string? md5 = dr["MD5"] == DBNull.Value ? null : dr["MD5"].ToString();
@@ -849,7 +851,7 @@ namespace gaseous_server.Classes
 				}
 				else
 				{
-					// if forceRefresh is true, recalculate the hash of the ROM and ignore the hash values in the datarow
+					// if forceRehash is true, recalculate the hash of the ROM and ignore the hash values in the datarow
 					Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.metadatarefresh_force_refresh_recalculated_hashes_for_rom, new string[] { dr["Name"].ToString() });
 					fileHash = await FileSignature.GetFileHashesAsync(library, dr["Path"].ToString());
 
@@ -1009,7 +1011,6 @@ namespace gaseous_server.Classes
 					FileSignature.MetadataSources.EpicGameStore,
 					FileSignature.MetadataSources.GiantBomb,
 					FileSignature.MetadataSources.GOG,
-					FileSignature.MetadataSources.ScreenScraper,
 					FileSignature.MetadataSources.Steam,
 					FileSignature.MetadataSources.SteamGridDb,
 					FileSignature.MetadataSources.Wikipedia,
