@@ -820,6 +820,12 @@ namespace gaseous_server.Classes
                         string normalizedColumnType = columnType.ToLower().Split("(")[0];
                         if (normalizedExistingType != normalizedColumnType && normalizedExistingType != "text" && normalizedExistingType != "longtext")
                         {
+                            // check for boolean type which often reports as tinyint(1) in MySQL
+                            if (normalizedExistingType == "tinyint" && normalizedColumnType == "boolean")
+                            {
+                                continue;
+                            }
+
                             // Type mismatch: modify the column to expected type
                             Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_modifying_column_type, new[] { columnName, tableName, existingType, columnType });
                             string alterColumnQuery = $"ALTER TABLE `{tableName}` MODIFY COLUMN `{columnName}` {columnType}";
@@ -832,6 +838,29 @@ namespace gaseous_server.Classes
                                 Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_modify_column_type_failed, new[] { columnName, tableName, ex.Message }, ex);
                             }
                         }
+                        else if (normalizedExistingType == normalizedColumnType)
+                        {
+                            // type matches, check if size is the same - if not, modify the column to expected size, but only if it's larger
+                            if (columnType.Contains("(") && existingType.Contains("("))
+                            {
+                                int existingSize = int.Parse(existingType.Split("(")[1].TrimEnd(')'));
+                                int newSize = int.Parse(columnType.Split("(")[1].TrimEnd(')'));
+                                if (newSize > existingSize)
+                                {
+                                    Logging.LogKey(Logging.LogType.Information, Logging.LogMessage.database_modifying_column_type, new[] { columnName, tableName, existingType, columnType });
+                                    string alterColumnQuery = $"ALTER TABLE `{tableName}` MODIFY COLUMN `{columnName}` {columnType}";
+                                    try
+                                    {
+                                        db.ExecuteNonQuery(alterColumnQuery);
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        Logging.LogKey(Logging.LogType.Warning, Logging.LogMessage.database_modify_column_type_failed, new[] { columnName, tableName, ex.Message }, ex);
+                                    }
+                                }
+                            }
+                        }
+
                         continue; // Skip this column as it already exists with the correct type
                     }
 

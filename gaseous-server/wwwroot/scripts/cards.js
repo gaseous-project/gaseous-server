@@ -2177,6 +2177,7 @@ class GameCardRomList {
         }
 
         // add missing supported metadata sources to the map
+        console.log('Supported Metadata Sources:', supportedMetadataSources);
         supportedMetadataSources.forEach(sourceElement => {
             let element = metadataMap.metadataMapItems.find(item => item.sourceType === sourceElement);
             if (!element) {

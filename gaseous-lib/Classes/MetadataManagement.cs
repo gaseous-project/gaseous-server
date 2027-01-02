@@ -635,6 +635,16 @@ namespace gaseous_server.Classes
 
 		public async Task RefreshPlatforms(bool forceRefresh = false)
 		{
+			if (forceRefresh)
+			{
+				// break out early if the last forced refresh was within the last 24 hours
+				DateTime lastForcedRefresh = Config.ReadSetting<DateTime>("LastPlatformMetadataForceRefresh", DateTime.MinValue);
+				if ((DateTime.UtcNow - lastForcedRefresh).TotalHours < 24)
+				{
+					return;
+				}
+			}
+
 			using var refreshExpiredScope = Plugins.MetadataProviders.MetadataRefreshScope.BeginRefreshExpired(forceRefresh);
 
 			FileSignature.MetadataSources metadataSource = FileSignature.MetadataSources.None;
@@ -703,6 +713,12 @@ namespace gaseous_server.Classes
 				StatusCounter += 1;
 			}
 			ClearStatus();
+
+			if (forceRefresh)
+			{
+				// update the last platform metadata force refresh timestamp
+				Config.SetSetting<DateTime>("LastPlatformMetadataForceRefresh", DateTime.UtcNow);
+			}
 		}
 
 		public async Task RefreshSignatures(bool forceRefresh = false)
@@ -1014,7 +1030,10 @@ namespace gaseous_server.Classes
 					FileSignature.MetadataSources.Steam,
 					FileSignature.MetadataSources.SteamGridDb,
 					FileSignature.MetadataSources.Wikipedia,
-					FileSignature.MetadataSources.Unknown
+					FileSignature.MetadataSources.Unknown,
+
+					FileSignature.MetadataSources.IGDB,
+					FileSignature.MetadataSources.TheGamesDb
 				};
 				if (BlockedMetadataSource.Contains(item.SourceType))
 				{

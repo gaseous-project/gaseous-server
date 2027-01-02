@@ -1,3 +1,4 @@
+using System.Data;
 using gaseous_server.Classes.Plugins.MetadataProviders.MetadataProviderPlugins.ScreenScraperProvider.Classes;
 using gaseous_server.Classes.Plugins.MetadataProviders.MetadataTypes;
 using gaseous_server.Models.ScreenScraper;
@@ -92,13 +93,13 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
         /// <inheritdoc/>
         public async Task<Artwork?> GetArtworkAsync(long id, bool forceRefresh = false)
         {
-            return null;
+            return await GetEntityAsync<Artwork>(id, forceRefresh);
         }
 
         /// <inheritdoc/>
         public async Task<ClearLogo?> GetClearLogoAsync(long id, bool forceRefresh = false)
         {
-            return null;
+            return await GetEntityAsync<ClearLogo>(id, forceRefresh);
         }
 
         /// <inheritdoc/>
@@ -122,7 +123,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
         /// <inheritdoc/>
         public async Task<Cover?> GetCoverAsync(long id, bool forceRefresh = false)
         {
-            return null;
+            return await GetEntityAsync<Cover>(id, forceRefresh);
         }
 
         /// <inheritdoc/>
@@ -158,7 +159,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
         /// <inheritdoc/>
         public async Task<GameVideo?> GetGameVideoAsync(long id, bool forceRefresh = false)
         {
-            return null;
+            return await GetEntityAsync<GameVideo>(id, forceRefresh);
         }
 
         /// <inheritdoc/>
@@ -218,7 +219,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
         /// <inheritdoc/>
         public async Task<Screenshot?> GetScreenshotAsync(long id, bool forceRefresh = false)
         {
-            return null;
+            return await GetEntityAsync<Screenshot>(id, forceRefresh);
         }
 
         /// <inheritdoc/>
@@ -233,9 +234,105 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
             return null;
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Retrieves an image from ScreenScraper.
+        /// </summary>
+        /// <param name="gameId">The unique identifier of the game the image is associated with.</param>
+        /// <param name="url">For ScreenScraper images, this is the image id string.</param>
+        /// <param name="imageType">The type of image being retrieved (e.g., Cover, Screenshot).</param>
+        /// <returns>A byte array containing the image data, or null if not found.</returns>
         public async Task<byte[]?> GetGameImageAsync(long gameId, string url, ImageType imageType)
         {
+            Game game = await GetEntityAsync<Game>(gameId) ?? throw new Exception("Game not found");
+
+            // check the proxy first
+            if (ProxyProvider != null)
+            {
+                if (ProxyProvider.Storage == null)
+                {
+                    ProxyProvider.Storage = this.Storage;
+                }
+                var proxyResult = await ProxyProvider.GetGameImageAsync(gameId, url, imageType);
+                if (proxyResult != null)
+                {
+                    return proxyResult;
+                }
+            }
+
+            // fall back to ScreenScraper direct
+            if (Settings != null && Settings["DevClientID"] != null && Settings["DevClientSecret"] != null && Settings["ClientID"] != null && Settings["ClientSecret"] != null)
+            {
+                // get the stored metadata for the requested type
+                string ssPlatformId = "";
+                string extension = ".png";
+                string tableName = "";
+                switch (imageType)
+                {
+                    case ImageType.Artwork:
+                        tableName = "Metadata_Artwork";
+                        break;
+
+                    case ImageType.Cover:
+                        tableName = "Metadata_Cover";
+                        break;
+
+                    case ImageType.Screenshot:
+                        tableName = "Metadata_Screenshot";
+                        break;
+
+                    case ImageType.ClearLogo:
+                        tableName = "Metadata_ClearLogo";
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(imageType), $"Unsupported image type: {imageType}");
+                }
+
+                // get the platformId from the database
+                string sql = $"SELECT Url FROM {tableName} WHERE Game = @gameid AND ImageId = @url";
+                Database db = new Database(Database.databaseType.MySql, Config.DatabaseConfiguration.ConnectionString);
+                DataTable dt = await db.ExecuteCMDAsync(sql, new Dictionary<string, object>
+                {
+                    { "@gameid", gameId },
+                    { "@url", url }
+                });
+
+                if (dt.Rows.Count == 0)
+                {
+                    return null;
+                }
+
+                // extract the Url, and then extract the systemeid query parameter from it
+                string urlFromDb = dt.Rows[0]["Url"].ToString();
+                var queryParams = System.Web.HttpUtility.ParseQueryString(new Uri(urlFromDb).Query);
+                ssPlatformId = queryParams["systemeid"];
+
+                if (String.IsNullOrWhiteSpace(ssPlatformId))
+                {
+                    return null;
+                }
+
+                string imageDirectory = Path.Combine(Config.LibraryConfiguration.LibraryMetadataDirectory_GameBundles(SourceType, gameId), imageType.ToString().ToLowerInvariant());
+                string directImagePath = Path.Join(imageDirectory, url + extension);
+
+                if (File.Exists(directImagePath))
+                {
+                    return await File.ReadAllBytesAsync(directImagePath);
+                }
+
+                if (!Directory.Exists(imageDirectory))
+                {
+                    Directory.CreateDirectory(imageDirectory);
+                }
+
+                byte[] imageBytes = await ScreenScraperClient.GetMedia(ssPlatformId, gameId.ToString(), url, "");
+
+                if (imageBytes != null && imageBytes.Length > 0)
+                {
+                    await File.WriteAllBytesAsync(directImagePath, imageBytes);
+                    return imageBytes;
+                }
+            }
+
             return null;
         }
 
@@ -300,7 +397,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                 {
                                     T? requestedGame = null;
 
-                                    // create new IGDB game objects
+                                    // create new ScreenScraper game objects
                                     Game? igdbGame = new Game();
                                     Cover? igdbCover = null;
                                     List<Genre> igdbGenre = new List<Genre>();
@@ -308,6 +405,13 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                     List<Artwork> igdbArtwork = new List<Artwork>();
                                     List<ClearLogo> igdbClearLogo = new List<ClearLogo>();
                                     List<Screenshot> igdbScreenshot = new List<Screenshot>();
+
+                                    // set game sub-objects to avoid null references
+                                    igdbGame.Genres = new List<long>();
+                                    igdbGame.Videos = new List<long>();
+                                    igdbGame.Artworks = new List<long>();
+                                    igdbGame.ClearLogo = new List<long>();
+                                    igdbGame.Screenshots = new List<long>();
 
                                     // process images
                                     if (game.medias != null)
@@ -325,7 +429,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
 
                                         foreach (var media in game.medias)
                                         {
-                                            // replace the query values that contain sensitive information with tokens for replacement when returning from storage
+                                            // remove the query values that contain sensitive information
                                             Uri mediaUri = new Uri(media.url);
                                             string[] mediaQueryKeysToSanitize = new string[] { "devid", "devpassword", "ssid", "sspassword", "softname" };
                                             var query = System.Web.HttpUtility.ParseQueryString(mediaUri.Query);
@@ -333,7 +437,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                             {
                                                 if (key != null && mediaQueryKeysToSanitize.Contains(key))
                                                 {
-                                                    query[key] = $"{{{key}}}";
+                                                    query.Remove(key);
                                                 }
                                             }
                                             var sanitizedUri = new UriBuilder(mediaUri)
@@ -342,23 +446,25 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                             }.Uri;
 
                                             // screenscraper doesn't provide id's for media items - we need to create a unique identifier for each media item, preferably based on the sanitized URL to ensure uniqueness and reproducibility
-                                            string mediaId = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(sanitizedUri.ToString()));
-                                            // convert mediaId to a long
-                                            long mediaIdLong = BitConverter.ToInt64(System.Security.Cryptography.SHA256.Create().ComputeHash(System.Text.Encoding.UTF8.GetBytes(sanitizedUri.ToString())), 0);
+                                            // compute the SHA256 hash of the sanitized URI once, then derive a 53-bit ID by masking the lower 53 bits - this fits within JavaScript's Number.MAX_SAFE_INTEGER (2^53 - 1) so IDs can be safely consumed by the frontend without precision loss
+                                            byte[] hashBytes = System.Security.Cryptography.SHA256.Create().ComputeHash(System.Text.Encoding.UTF8.GetBytes(sanitizedUri.ToString()));
+                                            long mediaIdLong = BitConverter.ToInt64(hashBytes, 0) & 0x000FFFFFFFFFFFFF;
+
+                                            string mediaName = query["media"] ?? mediaIdLong.ToString();
 
                                             switch (media.type)
                                             {
                                                 case "ss":
                                                 case "sstitle":
-                                                    // skip media items not matching the defined regions
-                                                    if (!screenshotRegions.Contains(media.region))
+                                                    // skip media items not matching the defined regions, unless the region is null or empty
+                                                    if (!String.IsNullOrWhiteSpace(media.region) && !screenshotRegions.Contains(media.region))
                                                         continue;
 
                                                     // screenshots
                                                     var screenshot = new Screenshot
                                                     {
                                                         Id = mediaIdLong,
-                                                        ImageId = mediaId,
+                                                        ImageId = mediaName,
                                                         Url = sanitizedUri.ToString(),
                                                         Game = (long)game.id,
                                                         SourceType = FileSignature.MetadataSources.ScreenScraper
@@ -372,7 +478,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                                     var fanart = new Artwork
                                                     {
                                                         Id = mediaIdLong,
-                                                        ImageId = mediaId,
+                                                        ImageId = mediaName,
                                                         Url = sanitizedUri.ToString(),
                                                         Game = (long)game.id,
                                                         SourceType = FileSignature.MetadataSources.ScreenScraper
@@ -383,14 +489,14 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                                     igdbGame.Artworks.Add((long)fanart.Id);
                                                     break;
                                                 case "wheel":
-                                                    // skip media items not matching the defined regions
-                                                    if (!clearLogoRegions.Contains(media.region))
+                                                    // skip media items not matching the defined regions, unless the region is null or empty
+                                                    if (!String.IsNullOrWhiteSpace(media.region) && !clearLogoRegions.Contains(media.region))
                                                         continue;
 
                                                     var wheel = new ClearLogo
                                                     {
                                                         Id = mediaIdLong,
-                                                        ImageId = mediaId,
+                                                        ImageId = mediaName,
                                                         Url = sanitizedUri.ToString(),
                                                         Game = (long)game.id,
                                                         SourceType = FileSignature.MetadataSources.ScreenScraper
@@ -398,26 +504,18 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
 
                                                     igdbClearLogo.Add(wheel);
                                                     await Storage.StoreCacheValue<ClearLogo>(wheel);
-                                                    if (igdbGame.ClearLogos == null)
-                                                    {
-                                                        igdbGame.ClearLogos = new Dictionary<FileSignature.MetadataSources, List<long>>();
-                                                    }
-                                                    if (!igdbGame.ClearLogos.ContainsKey(FileSignature.MetadataSources.ScreenScraper))
-                                                    {
-                                                        igdbGame.ClearLogos[FileSignature.MetadataSources.ScreenScraper] = new List<long>();
-                                                    }
-                                                    igdbGame.ClearLogos[FileSignature.MetadataSources.ScreenScraper].Add((long)wheel.Id);
+                                                    igdbGame.ClearLogo.Add((long)wheel.Id);
                                                     break;
 
                                                 case "box-2D":
-                                                    // skip media items not matching the defined regions
-                                                    if (!coverRegions.Contains(media.region) || igdbCover != null)
+                                                    // skip media items not matching the defined regions, unless the region is null or empty
+                                                    if ((!String.IsNullOrWhiteSpace(media.region) && !coverRegions.Contains(media.region)) || igdbCover != null)
                                                         continue;
 
                                                     var box2D = new Cover
                                                     {
                                                         Id = mediaIdLong,
-                                                        ImageId = mediaId,
+                                                        ImageId = mediaName,
                                                         Url = sanitizedUri.ToString(),
                                                         Game = (long)game.id,
                                                         SourceType = FileSignature.MetadataSources.ScreenScraper
@@ -454,7 +552,7 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                             Genre igdbGenreItem = new Genre
                                             {
                                                 Id = long.Parse(genre.id),
-                                                Name = genre.noms.FirstOrDefault(n => n.langue == "en").text ?? string.Empty,
+                                                Name = genre.noms?.FirstOrDefault(n => n.langue == "en")?.text ?? string.Empty,
                                                 SourceType = FileSignature.MetadataSources.ScreenScraper
                                             };
 
@@ -467,8 +565,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                     }
 
                                     // populate the game object
-                                    igdbGame.Name = game.noms.FirstOrDefault(n => n.region == "wor" || n.region == "us" || n.region == "eu").text ?? string.Empty;
-                                    igdbGame.Summary = game.synopsis.FirstOrDefault(d => d.langue == "wor" || d.langue == "us" || d.langue == "eu").text ?? string.Empty;
+                                    igdbGame.Id = game.id;
+                                    igdbGame.Name = game.noms?.FirstOrDefault(n => n.region == "wor" || n.region == "us" || n.region == "eu")?.text ?? string.Empty;
+                                    igdbGame.Summary = game.synopsis?.FirstOrDefault(d => d.langue == "wor" || d.langue == "us" || d.langue == "eu")?.text ?? string.Empty;
                                     igdbGame.Slug = string.Join("-", igdbGame.Name.Trim().ToLower().Replace(" ", "-").Split(Common.GetInvalidFileNameChars())) + "-" + igdbGame.Id;
                                     igdbGame.SourceType = FileSignature.MetadataSources.ScreenScraper;
 
@@ -512,7 +611,12 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.ScreenScraperProvider
                                 }
                                 break;
                             default:
-                                throw new NotSupportedException($"Type {typeof(T).Name} is not supported by ScreenScraperProvider.");
+                                T? requestedItem = await Storage.GetCacheValue<T>(metadata, "id", id);
+                                if (requestedItem != null)
+                                {
+                                    return requestedItem;
+                                }
+                                break;
                         }
                     }
                 }

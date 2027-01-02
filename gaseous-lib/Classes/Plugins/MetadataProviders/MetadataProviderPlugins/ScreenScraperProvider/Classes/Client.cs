@@ -1,5 +1,6 @@
 using gaseous_server.Models.ScreenScraper;
 using HasheousClient.WebApp;
+using Newtonsoft.Json;
 
 namespace gaseous_server.Classes.Plugins.MetadataProviders.MetadataProviderPlugins.ScreenScraperProvider.Classes
 {
@@ -97,8 +98,10 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.MetadataProviderPlugi
             // fetch user info from ScreenScraper API
             try
             {
-                var fullUserItemResponse = await comms.SendRequestAsync<UserItem>(HTTPComms.HttpMethod.GET, new Uri(UserItem.Endpoint(SoftName, DevClientId, DevSecret, ClientId, ClientSecret)));
-                UserItem fullUserItem = fullUserItemResponse.Body;
+                // request the raw JSON string so that Newtonsoft can perform the tolerant deserialization
+                var fullUserItemResponse = await comms.SendRequestAsync<string>(HTTPComms.HttpMethod.GET, new Uri(UserItem.Endpoint(SoftName, DevClientId, DevSecret, ClientId, ClientSecret)));
+                string rawJson = fullUserItemResponse.Body ?? string.Empty;
+                UserItem fullUserItem = JsonConvert.DeserializeObject<UserItem>(rawJson);
 
                 lastUserInfoFetchTime = DateTime.UtcNow;
                 apiCallCount = 0; // reset API call count after fetching user info
@@ -162,8 +165,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.MetadataProviderPlugi
             try
             {
                 string platformUrl = PlatformItem.Endpoint(SoftName, DevClientId, DevSecret, ClientId, ClientSecret);
-                var apiHttpResponse = await comms.SendRequestAsync<PlatformItem>(HTTPComms.HttpMethod.GET, new Uri(platformUrl));
-                PlatformItem apiResponse = apiHttpResponse?.Body;
+                // request the raw JSON string so that Newtonsoft can perform the tolerant deserialization
+                var apiHttpResponse = await comms.SendRequestAsync<string>(HTTPComms.HttpMethod.GET, new Uri(platformUrl));
+                PlatformItem apiResponse = apiHttpResponse?.Body != null ? JsonConvert.DeserializeObject<PlatformItem>(apiHttpResponse.Body) : null;
                 apiCallCount++; // increment API call count after making the call
 
                 if (apiResponse != null && apiResponse.response != null && apiResponse.response.systemes != null)
@@ -203,8 +207,9 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.MetadataProviderPlugi
 
             try
             {
-                var apiHttpResponse = await comms.SendRequestAsync<GameItem>(HTTPComms.HttpMethod.GET, gameUri);
-                GameItem apiResponse = apiHttpResponse?.Body;
+                // request the raw JSON string so that Newtonsoft can perform the tolerant deserialization
+                var apiHttpResponse = await comms.SendRequestAsync<string>(HTTPComms.HttpMethod.GET, gameUri);
+                GameItem apiResponse = apiHttpResponse?.Body != null ? JsonConvert.DeserializeObject<GameItem>(apiHttpResponse.Body) : null;
                 apiCallCount++; // increment API call count after making the call
 
                 if (apiResponse != null && apiResponse.response != null && apiResponse.response.jeu != null)
@@ -216,6 +221,30 @@ namespace gaseous_server.Classes.Plugins.MetadataProviders.MetadataProviderPlugi
             catch (Exception ex)
             {
                 // log the error and return no match
+                Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.apiconnection_screenscraper_failed_to_fetch_data, [ex.Message]);
+            }
+
+            return null;
+        }
+
+        public static async Task<byte[]> GetMedia(string SystemId, string GameId, string Media, string MediaType)
+        {
+            if (CheckAPILimits() == false)
+                return null;
+
+            try
+            {
+                Uri mediaUri = new Uri(ssMedia.Endpoint(SoftName, DevClientId, DevSecret, ClientId, ClientSecret, long.Parse(GameId), long.Parse(SystemId), Media, MediaType));
+                var response = await comms.SendRequestAsync<byte[]>(HTTPComms.HttpMethod.GET, mediaUri);
+                apiCallCount++; // increment API call count after making the call
+
+                if (response != null && response.Body != null)
+                {
+                    return response.Body;
+                }
+            }
+            catch (Exception ex)
+            {
                 Logging.LogKey(Logging.LogType.Critical, Logging.LogMessage.apiconnection_screenscraper_failed_to_fetch_data, [ex.Message]);
             }
 

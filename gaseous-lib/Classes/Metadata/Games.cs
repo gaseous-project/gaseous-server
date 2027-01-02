@@ -13,7 +13,8 @@ namespace gaseous_server.Classes.Metadata
         /// <summary>
         /// Sources are in order: ScreenScaper, TheGamesDB
         /// </summary>
-        public static List<FileSignature.MetadataSources> clearLogoSources = new List<FileSignature.MetadataSources>{
+        public static readonly List<FileSignature.MetadataSources> clearLogoSources = new List<FileSignature.MetadataSources>{
+                FileSignature.MetadataSources.ScreenScraper,
                 FileSignature.MetadataSources.TheGamesDb
             };
 

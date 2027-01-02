@@ -14,15 +14,16 @@ namespace gaseous_server.Models
         /// Gets the list of metadata sources supported by the application.
         /// </summary>
         /// <value>A list of supported metadata sources.</value>
-        public static List<MetadataSources> SupportedMetadataSources
+        public static List<FileSignature.MetadataSources> SupportedMetadataSources
         {
             get
             {
-                return new List<MetadataSources>
+                return new List<FileSignature.MetadataSources>
                 {
-                    MetadataSources.None,
-                    MetadataSources.IGDB,
-                    MetadataSources.TheGamesDb
+                    FileSignature.MetadataSources.None,
+                    FileSignature.MetadataSources.IGDB,
+                    FileSignature.MetadataSources.TheGamesDb,
+                    FileSignature.MetadataSources.ScreenScraper
                 };
             }
         }
@@ -158,21 +159,6 @@ namespace gaseous_server.Models
                     }
 
                     return linkLocal;
-                }
-            }
-
-            /// <summary>
-            /// Indicates whether the metadata source is supported by the application.
-            /// </summary>
-            public bool supportedDataSource
-            {
-                get
-                {
-                    if (MetadataMapSupportedDataSources.SupportedMetadataSources.Contains((MetadataSources)SourceType))
-                    {
-                        return true;
-                    }
-                    return false;
                 }
             }
         }
