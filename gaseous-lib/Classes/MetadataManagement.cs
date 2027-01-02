@@ -1030,10 +1030,7 @@ namespace gaseous_server.Classes
 					FileSignature.MetadataSources.Steam,
 					FileSignature.MetadataSources.SteamGridDb,
 					FileSignature.MetadataSources.Wikipedia,
-					FileSignature.MetadataSources.Unknown,
-
-					FileSignature.MetadataSources.IGDB,
-					FileSignature.MetadataSources.TheGamesDb
+					FileSignature.MetadataSources.Unknown
 				};
 				if (BlockedMetadataSource.Contains(item.SourceType))
 				{
